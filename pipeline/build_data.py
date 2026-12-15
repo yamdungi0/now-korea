@@ -1,0 +1,248 @@
+"""
+지금 한국은? — 지표 데이터 만들기
+
+모든 지표를 한 번에 계산해서 data.json 으로 저장합니다.
+새 지표를 넣으려면 아래 INDICATORS 목록에 한 덩어리만 추가하면 됩니다.
+
+준비물 (같은 폴더)
+  - presidents.csv          재임표 (권한대행 기간 포함)
+  - ti_cpi_2012_2025.csv    국제투명성기구 부패인식지수 (해마다 2월 새 파일로 교체)
+
+인증키는 코드에 적지 말고 환경변수로 넣습니다.
+  Colab:  import os; os.environ["ECOS_KEY"] = "..."   그다음  %run build_data.py
+"""
+
+import json
+import os
+import sys
+from datetime import datetime, timezone
+
+import numpy as np
+import pandas as pd
+import requests
+
+HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
+ECOS_KEY = os.environ.get("ECOS_KEY", "")
+MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 없음'
+
+# ─────────────────────────────────────────────────────────────
+# 1. 지표 목록  ← 새 지표는 여기에 추가
+#
+#  kor     : 한국 값을 어디서 가져올지
+#            ("ecos", 통계표, 주기 A/M, 항목코드) · ("csv", 파일, 나라코드)
+#  oecd    : OECD 비교 방법 (없으면 None)
+#            ("wb", 코드)      = 위 한국 값 − 세계은행 OECD 평균
+#            ("wb_gap", 코드)  = 세계은행 한국 − 세계은행 OECD 평균 (같은 방식끼리)
+#            ("csv_mean", 파일) = 같은 파일의 OECD 38개국 단순평균
+#  method  : "annual"(연간값을 재임 일수로 가중) · "monthly_real"(월별 지수 ÷ 물가, 재임 중 연평균 상승률)
+#  lag     : 정책 시차(년). 화면의 '시차 적용'을 켰을 때 쓰는 값
+#  better  : "high"(높을수록 좋음) · "low"(낮을수록 좋음) · "neutral"(좋고 나쁨을 나누지 않음)
+# ─────────────────────────────────────────────────────────────
+INDICATORS = [
+    dict(id="gdp", tab="경제", chip="실질 GDP 성장률", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("ecos", "200Y101", "A", "20101"), oecd=("wb", "NY.GDP.MKTP.KD.ZG"),
+         src="한국은행 ECOS 200Y101 국내총생산(실질성장률)", srcD="세계은행 WDI NY.GDP.MKTP.KD.ZG (OECD members)"),
+    dict(id="mfg", tab="산업", chip="제조업 실질 성장률", unit="%", unitD="%p", method="annual", lag=2, better="high",
+         kor=("ecos", "200Y101", "A", "2010103"), oecd=("wb", "NV.IND.MANF.KD.ZG"),
+         src="한국은행 ECOS 200Y101 국내총생산 중 제조업(실질성장률)", srcD="세계은행 WDI NV.IND.MANF.KD.ZG (OECD members, 1998년부터)"),
+    dict(id="house_sale", tab="주거·부동산", chip="실질 집값 상승률(KB)", unit="%", unitD="%p", method="monthly_real", lag=1, better="neutral",
+         kor=("ecos", "901Y062", "M", "P63A"), deflator=("ecos", "901Y009", "M", "0"), oecd=None,
+         src="한국은행 ECOS 901Y062 KB 주택매매가격지수(전국) ÷ 901Y009 소비자물가지수", srcD=""),
+    dict(id="house_rent", tab="주거·부동산", chip="실질 전세가 상승률(KB)", unit="%", unitD="%p", method="monthly_real", lag=1, better="neutral",
+         kor=("ecos", "901Y063", "M", "P64A"), deflator=("ecos", "901Y009", "M", "0"), oecd=None,
+         src="한국은행 ECOS 901Y063 KB 주택전세가격지수(전국) ÷ 901Y009 소비자물가지수", srcD=""),
+    dict(id="emp", tab="일자리", chip="고용률(15세 이상)", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("ecos", "901Y027", "A", "I61E"), oecd=("wb_gap", "SL.EMP.TOTL.SP.ZS"),
+         src="한국은행 ECOS 901Y027 경제활동인구 고용률(2000년부터)", srcD="세계은행 WDI SL.EMP.TOTL.SP.ZS (ILO 추정, 한국·OECD members)"),
+    dict(id="unemp", tab="일자리", chip="실업률", unit="%", unitD="%p", method="annual", lag=1, better="low",
+         kor=("ecos", "901Y027", "A", "I61BC"), oecd=("wb_gap", "SL.UEM.TOTL.ZS"),
+         src="한국은행 ECOS 901Y027 경제활동인구 실업률(2000년부터)", srcD="세계은행 WDI SL.UEM.TOTL.ZS (ILO 추정, 한국·OECD members)"),
+    dict(id="cpi_ti", tab="부패", chip="부패인식지수(CPI)", unit="점", unitD="점", method="annual", lag=1, better="high",
+         kor=("csv", "ti_cpi_2012_2025.csv", "KOR"), oecd=("csv_mean", "ti_cpi_2012_2025.csv"),
+         src="국제투명성기구 부패인식지수(CPI) 2012~2025", srcD="같은 자료의 OECD 38개국 단순평균"),
+]
+
+# 이전에 화면에 올린 값. 새로 계산한 값이 크게 다르면 알려 줍니다(통계 개정이면 정상).
+EXPECTED = {
+    ("gdp", "노무현"): 4.72, ("gdp", "박정희"): 10.76, ("mfg", "박정희"): 18.57,
+    ("house_sale", "문재인"): 3.68, ("house_rent", "김대중"): 4.68,
+    ("emp", "문재인"): 60.69, ("unemp", "문재인"): 3.74, ("cpi_ti", "문재인"): 59.24,
+}
+
+
+# ─────────────────────────────────────────────────────────────
+# 2. 자료 받기
+# ─────────────────────────────────────────────────────────────
+def ecos(stat, cycle, item):
+    if not ECOS_KEY:
+        sys.exit("ECOS_KEY 가 없습니다. os.environ['ECOS_KEY'] = '...' 로 넣어 주세요.")
+    start, end = ("1950", "2030") if cycle == "A" else ("195001", "203012")
+    url = f"https://ecos.bok.or.kr/api/StatisticSearch/{ECOS_KEY}/json/kr/1/5000/{stat}/{cycle}/{start}/{end}/{item}"
+    j = requests.get(url, timeout=60).json()
+    if "StatisticSearch" not in j:
+        raise RuntimeError(f"ECOS {stat}/{item}: {j}")
+    df = pd.DataFrame(j["StatisticSearch"]["row"])
+    v = pd.to_numeric(df["DATA_VALUE"], errors="coerce")
+    if cycle == "A":
+        v.index = df["TIME"].astype(int)
+    else:
+        v.index = pd.to_datetime(df["TIME"], format="%Y%m").dt.to_period("M")
+    return v.dropna().sort_index()
+
+
+def worldbank(code, country):
+    r = requests.get(f"https://api.worldbank.org/v2/country/{country}/indicator/{code}",
+                     params={"format": "json", "per_page": 200}, timeout=60).json()
+    if not isinstance(r, list) or len(r) < 2 or r[1] is None:
+        raise RuntimeError(f"세계은행 {country}/{code}: {r}")
+    return pd.Series({int(d["date"]): d["value"] for d in r[1] if d["value"] is not None}).sort_index()
+
+
+def from_csv(fname, iso3=None, mean=False):
+    df = pd.read_csv(os.path.join(HERE, fname))
+    piv = df.pivot_table(index="year", columns="ISO3", values="score")
+    return piv.mean(axis=1) if mean else piv[iso3]
+
+
+def load_korea(ind):
+    k = ind["kor"]
+    return ecos(k[1], k[2], k[3]) if k[0] == "ecos" else from_csv(k[1], iso3=k[2])
+
+
+def load_gap(ind, kor):
+    o = ind.get("oecd")
+    if not o:
+        return None
+    if o[0] == "wb":
+        return (kor - worldbank(o[1], "OED")).dropna()
+    if o[0] == "wb_gap":
+        return (worldbank(o[1], "KOR") - worldbank(o[1], "OED")).dropna()
+    if o[0] == "csv_mean":
+        return (kor - from_csv(o[1], mean=True)).dropna()
+    raise ValueError(o)
+
+
+# ─────────────────────────────────────────────────────────────
+# 3. 재임 기간 → 하루하루의 주인
+# ─────────────────────────────────────────────────────────────
+def load_terms(today):
+    t = pd.read_csv(os.path.join(HERE, "presidents.csv"), encoding="utf-8-sig", parse_dates=["시작일", "종료일"])
+    t["종료일"] = t["종료일"].fillna(today)
+    days = pd.Series(None, index=pd.date_range("1948-07-24", today), dtype=object)
+    for _, r in t[t["구분"].isin(["대통령", "별도"])].iterrows():
+        days[r["시작일"]:r["종료일"]] = r["이름"]
+    for _, r in t[t["구분"] == "권한대행"].iterrows():
+        days[r["시작일"]:r["종료일"]] = None          # 권한대행 기간은 어느 정부에도 넣지 않음
+    days = days.dropna()
+    year_days = days.groupby([days.values, days.index.year]).size().reset_index()
+    year_days.columns = ["이름", "연도", "일수"]
+    mc = days.groupby([days.index.to_period("M"), days.values]).size().reset_index()
+    mc.columns = ["월", "이름", "일수"]
+    month_owner = mc[mc["일수"] >= 15].set_index("월")["이름"]   # 그 달에 15일 이상 재임한 정부
+    govs = t[t["구분"].isin(["대통령", "별도"])].sort_values("순서")
+    return govs, year_days, month_owner
+
+
+# ─────────────────────────────────────────────────────────────
+# 4. 정부별 계산
+# ─────────────────────────────────────────────────────────────
+def by_gov_annual(series, year_days, lag):
+    c = year_days.copy()
+    c["v"] = (c["연도"] + lag).map(series)
+    out = {}
+    for name, g in c.groupby("이름"):
+        ok = g.dropna(subset=["v"])
+        val = round(float((ok["v"] * ok["일수"]).sum() / ok["일수"].sum()), 2) if len(ok) else None
+        out[name] = [val, round(float(ok["일수"].sum() / g["일수"].sum() * 100), 1)]
+    return out
+
+
+def by_gov_monthly(change, month_owner, lag):
+    v = pd.Series(month_owner.index + 12 * lag, index=month_owner.index).map(change)
+    df = pd.DataFrame({"이름": month_owner.values, "v": v.values})
+    out = {}
+    for name, g in df.groupby("이름"):
+        ok = g["v"].dropna()
+        val = round(float((np.exp(ok.mean() * 12) - 1) * 100), 2) if len(ok) else None
+        out[name] = [val, round(len(ok) / len(g) * 100, 1)]
+    return out
+
+
+def build_one(ind, year_days, month_owner, cache):
+    lag = ind["lag"]
+    if ind["method"] == "annual":
+        kor = load_korea(ind)
+        gap = load_gap(ind, kor)
+        res = {"g0": by_gov_annual(kor, year_days, 0), "g1": by_gov_annual(kor, year_days, lag)}
+        res["d0"] = by_gov_annual(gap, year_days, 0) if gap is not None else {}
+        res["d1"] = by_gov_annual(gap, year_days, lag) if gap is not None else {}
+        y = int(kor.index.max())
+        latest = {"label": f"{y}년", "value": round(float(kor[y]), 2),
+                  "gap": round(float(gap[y]), 2) if gap is not None and y in gap.index else None}
+        series = {"kor": {int(k): round(float(v), 2) for k, v in kor.items()},
+                  "gap": {int(k): round(float(v), 2) for k, v in gap.items()} if gap is not None else {}}
+    elif ind["method"] == "monthly_real":
+        key = ind["deflator"]
+        if key not in cache:
+            cache[key] = ecos(key[1], key[2], key[3])
+        price = load_korea(ind)
+        real = (price / cache[key]).dropna()
+        change = np.log(real).diff().dropna()
+        res = {"g0": by_gov_monthly(change, month_owner, 0), "g1": by_gov_monthly(change, month_owner, lag),
+               "d0": {}, "d1": {}}
+        latest = None   # 화면에서는 현 정부 값(g0)을 씀
+        yearly = (real.groupby(real.index.year).mean().pct_change() * 100).dropna()
+        series = {"kor": {int(k): round(float(v), 2) for k, v in yearly.items()}, "gap": {}}
+    else:
+        raise ValueError(ind["method"])
+    return res, latest, series
+
+
+# ─────────────────────────────────────────────────────────────
+# 5. 실행
+# ─────────────────────────────────────────────────────────────
+def main(out_path=None, today=None):
+    out_path = out_path or os.environ.get("DATA_OUT", "data.json")
+    today = pd.Timestamp(today) if today else pd.Timestamp.today().normalize()
+    govs, year_days, month_owner = load_terms(today)
+    cache, indicators, problems = {}, {}, []
+    for ind in INDICATORS:
+        try:
+            res, latest, series = build_one(ind, year_days, month_owner, cache)
+        except Exception as e:  # 한 지표가 실패해도 나머지는 계속
+            problems.append(f"{ind['id']}: {e}")
+            print(f"✗ {ind['id']} 실패: {e}")
+            continue
+        meta = {k: v for k, v in ind.items() if k not in ("kor", "oecd", "deflator")}
+        indicators[ind["id"]] = {**meta, "values": res, "latest": latest, "series": series}
+        print(f"✓ {ind['tab']} · {ind['chip']}")
+
+    # 검산: 이전에 올린 값과 비교
+    print("\n[검산] 이전 값과 비교 (차이 0.1 넘으면 표시)")
+    for (iid, name), old in EXPECTED.items():
+        new = indicators.get(iid, {}).get("values", {}).get("g0", {}).get(name, [None])[0]
+        flag = "" if new is not None and abs(new - old) <= 0.1 else "  ← 확인 필요 (통계 개정일 수 있음)"
+        print(f"  {iid:10s} {name:6s} 이전 {old:7.2f} → 지금 {new}{flag}")
+
+    data = {
+        "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "asOf": str(today.date()),
+        "rules": {"minCoverage": MINCOV, "weighting": "재임 일수 가중(연간), 15일 이상 재임한 달(월간)",
+                  "acting": "권한대행 기간은 어느 정부에도 넣지 않음"},
+        "governments": [{"name": r["이름"], "order": float(r["순서"]), "kind": r["구분"],
+                         "start": str(r["시작일"].date()),
+                         "end": None if r["종료일"] >= today else str(r["종료일"].date())}
+                        for _, r in govs.iterrows()],
+        "indicators": indicators,
+        "problems": problems,
+    }
+    if problems and os.environ.get("STRICT") == "1":
+        sys.exit("실패한 지표가 있어 data.json 을 바꾸지 않았습니다: " + "; ".join(problems))
+    with open(os.path.join(HERE, out_path), "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    print(f"\n저장: {out_path} · 지표 {len(indicators)}개" + (f" · 실패 {len(problems)}개" if problems else ""))
+    return data
+
+
+if __name__ == "__main__":
+    main()

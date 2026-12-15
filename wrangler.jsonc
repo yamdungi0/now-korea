@@ -1,0 +1,8 @@
+{
+  // Cloudflare 설정. 이름은 대시보드의 Worker 이름과 같게 둡니다.
+  "name": "now-korea",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./site"
+  }
+}

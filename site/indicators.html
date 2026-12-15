@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대통령 시기별 지표 — 지금 한국은?</title>
+<meta name="description" content="경제·산업·주거·일자리·부패를 모든 정부에 같은 잣대로 나란히 비교합니다. 숫자마다 출처와 기준일을 붙입니다.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23CD2E3A'/%3E%3Crect x='2' width='2' height='2' fill='%23F2B705'/%3E%3Crect x='4' width='2' height='2' fill='%230047A0'/%3E%3Crect y='2' width='2' height='2' fill='%23FFFFFF'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%231B1B2F'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%232E8B57'/%3E%3C/svg%3E">
+<script src="assets/common.js" defer></script>
+<script src="assets/indicators.js" defer></script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="36" height="24" viewBox="0 0 6 4" shape-rendering="crispEdges" aria-hidden="true"><rect width="2" height="2" fill="#CD2E3A"/><rect x="2" width="2" height="2" fill="#F2B705"/><rect x="4" width="2" height="2" fill="#0047A0"/><rect y="2" width="2" height="2" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="0.25"/><rect x="2" y="2" width="2" height="2" fill="#1B1B2F"/><rect x="4" y="2" width="2" height="2" fill="#2E8B57"/></svg>
+      지금 한국은?
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="./">복을 담습니다</a>
+      <a href="indicators.html" aria-current="page">지표</a>
+      <a class="soon" href="./#soon" title="준비 중">언론 보도 · 준비 중</a>
+      <a class="soon" href="./#soon" title="준비 중">외신 · 준비 중</a>
+      <a href="./#dangbu">당부</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" style="padding-bottom:64px">
+  <div class="page-head">
+    <span class="tag" style="align-self:flex-start">02 대통령 시기별 우리나라 지표</span>
+    <h1>같은 잣대로, 정부마다 나란히</h1>
+    <p style="margin:0;font-size:15px;line-height:1.8;color:var(--soft);max-width:760px">모든 정부에 같은 지표와 같은 기간 규칙을 씁니다. 숫자마다 출처와 기준일이 붙고, 권한대행 기간은 어느 정부에도 넣지 않습니다.</p>
+  </div>
+
+  <section class="panel" aria-label="지표 비교">
+    <div id="tabs" class="tabs" role="tablist" aria-label="기준"></div>
+    <div class="panel-body">
+      <div id="chips" class="row" role="group" aria-label="세부 지표"></div>
+      <div id="eras" class="row" role="group" aria-label="비교 기간"></div>
+      <div class="toggles">
+        <label><input id="oecd" type="checkbox"> OECD 평균과의 차이로 보기</label>
+        <label><input id="lag" type="checkbox"> 정책 효과 시차 적용 (산업 2년, 나머지 1년)</label>
+      </div>
+      <span id="badge" class="badge"></span>
+      <div class="chart-scroll">
+        <div id="chart" class="chart" role="img"></div>
+        <div id="labels" class="labels"></div>
+      </div>
+      <p id="src" class="small muted" style="margin:0"></p>
+    </div>
+  </section>
+
+  <section style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px">
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:20px">대통령별 주요 정책</h2>
+      <div class="soon-box">성과·문제·평가 갈림 세 칸으로, 공식 통계·감사 결과·판결을 근거로 정리하는 중입니다.</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:20px">부패 괴물</h2>
+      <div class="soon-box">확정판결 기록만으로 단계를 매깁니다. 판결 출처를 하나하나 확인한 뒤 공개합니다. 괴물은 대통령 개인이 아니라 그 시기의 '부패'를 그린 것입니다.</div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;gap:12px">
+      <h2 style="font-size:20px">내 기준으로 보기</h2>
+      <div class="soon-box">다섯 기준의 비중을 직접 정해 종합 점수를 보는 기능은 준비 중입니다. 기준마다 자료가 시작되는 해가 달라서, 공정하게 비교하는 방법을 먼저 정하고 있습니다.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>지금 한국은? · 모든 숫자에는 출처와 기준일이 붙습니다</span>
+    <span class="muted">첫 버전 · 개인정보를 수집하지 않습니다</span>
+  </div>
+</footer>
+</body>
+</html>

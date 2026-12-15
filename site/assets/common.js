@@ -1,0 +1,44 @@
+// 공통: 데이터 읽기, 숫자 모양, 첫 화면 당부 팝업
+window.JK = (function () {
+  let cache = null;
+  async function data() {
+    if (!cache) {
+      const r = await fetch('data/data.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error('data.json을 읽지 못했습니다 (' + r.status + ')');
+      cache = await r.json();
+    }
+    return cache;
+  }
+  // 부호 붙은 숫자: 마이너스는 진짜 빼기표(−)로
+  function num(v, unit, signed, dec) {
+    if (v === null || v === undefined) return '–';
+    const d = dec === undefined ? 2 : dec;
+    const sign = v < 0 ? '−' : (signed && v > 0 ? '+' : '');
+    return sign + Math.abs(v).toFixed(d) + unit;
+  }
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === 'class') e.className = v;
+      else if (k === 'style') e.style.cssText = v;
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+      else if (v !== false && v !== null && v !== undefined) e.setAttribute(k, v === true ? '' : v);
+    }
+    for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k.nodeType ? k : String(k));
+    return e;
+  }
+  // 첫 방문 때 한 번만 당부 팝업
+  function intro() {
+    const m = document.getElementById('intro');
+    if (!m) return;
+    let seen = false;
+    try { seen = localStorage.getItem('jk-intro') === '1'; } catch (e) { /* 저장 불가한 브라우저 */ }
+    const close = () => { m.hidden = true; try { localStorage.setItem('jk-intro', '1'); } catch (e) {} };
+    m.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', close));
+    m.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    document.querySelectorAll('[data-open-intro]').forEach((b) => b.addEventListener('click', () => { m.hidden = false; m.querySelector('button').focus(); }));
+    if (!seen) { m.hidden = false; m.querySelector('button').focus(); }
+  }
+  document.addEventListener('DOMContentLoaded', intro);
+  return { data, num, el };
+})();
