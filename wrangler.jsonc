@@ -18,7 +18,7 @@
   ],
   "vars": {
     // Turnstile 공개 키 (공개돼도 괜찮은 값). 비어 있으면 조각보는 '준비 중'으로 보임
-    "TURNSTILE_SITEKEY": ""
+    "TURNSTILE_SITEKEY": "0x4AAAAAAG1_hkqEghfhzsGr"
   }
   // 비밀값 TURNSTILE_SECRET, HASH_SALT 는 여기 적지 말고 Cloudflare 대시보드의 Secret 으로 넣음
 }
