@@ -9,6 +9,7 @@
 
 const MAX_LEN = 100;
 const DAILY_LIMIT = 3;
+const DAILY_TOTAL = 500;          // 하루 전체 상한: 누가 몰래 대량으로 보내도 태극기가 하루에 다 채워지지 않게
 const FLAG_CELLS = 2400;          // 60 × 40 칸
 const ALLOWED_COUNTRIES = ['KR'];  // 남길 수 있는 나라 (읽기는 모두 가능)
 const CACHE_SECONDS = 30;          // 조회 결과를 30초 동안 재사용 → DB 읽기 줄이기
@@ -53,20 +54,29 @@ function checkText(text) {
   return null;
 }
 
+function limitKeyOf(ip) {
+  if (!ip.includes(':')) return ip;                       // IPv4 그대로
+  const full = ip.split('::');                            // IPv6 → 앞 4묶음(/64)
+  const head = full[0].split(':').filter(Boolean);
+  const tail = full.length > 1 ? full[1].split(':').filter(Boolean) : [];
+  const parts = [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail];
+  return parts.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
 async function sha256hex(s) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function verifyTurnstile(env, token, ip) {
-  if (!token) return false;
+async function verifyTurnstile(env, token, ip, host) {
+  if (!token || typeof token !== 'string' || token.length > 2048) return false;
   const body = new FormData();
   body.append('secret', env.TURNSTILE_SECRET);
   body.append('response', token);
   if (ip) body.append('remoteip', ip);
   const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
   const out = await r.json();
-  return out.success === true;
+  return out.success === true && (!out.hostname || out.hostname === host);
 }
 
 function topWords(texts, limit = 18) {
@@ -127,28 +137,39 @@ async function addPiece(request, env) {
     return json({ error: '조각은 한국에서만 남길 수 있어요. 해외에서 보내는 응원(무궁화 조각보)은 준비 중입니다.' }, 403);
   }
 
+  if (!(request.headers.get('content-type') || '').includes('application/json')) return json({ error: '잘못된 요청이에요.' }, 415);
   const len = Number(request.headers.get('content-length') || 0);
-  if (len > 4000) return json({ error: '보낸 내용이 너무 깁니다.' }, 413);
+  if (len > 4000) return json({ error: '보낸 내용이 너무 길어요.' }, 413);
+  const raw = await request.text();
+  if (raw.length > 4000) return json({ error: '보낸 내용이 너무 길어요.' }, 413);
   let body;
-  try { body = await request.json(); } catch { return json({ error: '잘못된 요청입니다.' }, 400); }
+  try { body = JSON.parse(raw); } catch { return json({ error: '잘못된 요청이에요.' }, 400); }
+  if (!body || typeof body !== 'object') return json({ error: '잘못된 요청이에요.' }, 400);
 
   const text = cleanText(body.text);
   const bad = checkText(text);
   if (bad) return json({ error: bad }, 400);
 
   const ip = request.headers.get('cf-connecting-ip') || '';
-  if (!(await verifyTurnstile(env, body.token, ip))) {
+  if (!(await verifyTurnstile(env, body.token, ip, url.hostname))) {
     return json({ error: '사람 확인이 끝나지 않았어요. 잠시 뒤 다시 눌러 주세요.' }, 400);
   }
 
   // 하루 3번 제한: IP는 저장하지 않고, 오늘 날짜·비밀 소금과 섞은 해시만 씀
   const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);   // 한국 날짜
-  const key = await sha256hex(ip + '|' + day + '|' + env.HASH_SALT);
+  const key = await sha256hex(limitKeyOf(ip) + '|' + day + '|' + env.HASH_SALT);
   const row = await env.DB.prepare(
     'INSERT INTO daily_limits (day, key, n) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1 RETURNING n'
   ).bind(day, key).first();
   if (row && row.n > DAILY_LIMIT) {
     return json({ error: '오늘은 ' + DAILY_LIMIT + '번 모두 남기셨어요. 내일 다시 찾아 주세요.' }, 429);
+  }
+  // 한 사람 제한을 넘지 않은 요청만 하루 전체 수에 셈
+  const all = await env.DB.prepare(
+    "INSERT INTO daily_limits (day, key, n) VALUES (?, '*전체*', 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1 RETURNING n"
+  ).bind(day).first();
+  if (all && all.n > DAILY_TOTAL) {
+    return json({ error: '오늘은 조각이 많이 모였어요. 내일 다시 이어 주세요.' }, 429);
   }
 
   const saved = await env.DB.prepare(
@@ -160,7 +181,7 @@ async function addPiece(request, env) {
 
   MEMO = null;   // 새 조각이 바로 보이게
   return json({ ok: true, id: saved.id, left: Math.max(0, DAILY_LIMIT - (row ? row.n : 1)),
-    message: '조각이 이어졌어요! 글은 검토 뒤에 공개됩니다.' }, 201);
+    message: '조각이 이어졌어요! 글은 검토 뒤 공개돼요.' }, 201);
 }
 
 export default {
