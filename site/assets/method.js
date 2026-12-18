@@ -16,7 +16,7 @@
       }));
       document.getElementById('src-asof').textContent = '숫자 파일 기준일 ' + d.asOf + ' · 지표 ' + rows.length + '개';
     } catch (e) {
-      body.replaceChildren(el('tr', {}, el('td', { colspan: 6 }, '표를 불러오지 못했습니다.')));
+      body.replaceChildren(el('tr', {}, el('td', { colspan: 6 }, '표를 불러오지 못했어요.')));
       console.error(e);
     }
   });
