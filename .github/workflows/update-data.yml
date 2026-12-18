@@ -27,6 +27,7 @@ jobs:
       - name: 지표 계산
         env:
           ECOS_KEY: ${{ secrets.ECOS_KEY }}
+          KOSIS_KEY: ${{ secrets.KOSIS_KEY }}
           DATA_OUT: ../site/data/data.json
           STRICT: "1"   # 한 지표라도 실패하면 기존 data.json 을 그대로 둠
         run: python pipeline/build_data.py
