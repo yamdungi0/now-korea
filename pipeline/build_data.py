@@ -34,6 +34,7 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #            ("wb", 코드)      = 위 한국 값 − 세계은행 OECD 평균
 #            ("wb_gap", 코드)  = 세계은행 한국 − 세계은행 OECD 평균 (같은 방식끼리)
 #            ("csv_mean", 파일) = 같은 파일의 OECD 38개국 단순평균
+#  transform: "pct" 이면 지수를 전년 대비 상승률(%)로 바꿔서 씀 (예: 물가지수)
 #  method  : "annual"(연간값을 재임 일수로 가중) · "monthly_real"(월별 지수 ÷ 물가, 재임 중 연평균 상승률)
 #  lag     : 정책 시차(년). 화면의 '시차 적용'을 켰을 때 쓰는 값
 #  better  : "high"(높을수록 좋음) · "low"(낮을수록 좋음) · "neutral"(좋고 나쁨을 나누지 않음)
@@ -42,9 +43,21 @@ INDICATORS = [
     dict(id="gdp", tab="경제", chip="실질 GDP 성장률", unit="%", unitD="%p", method="annual", lag=1, better="high",
          kor=("ecos", "200Y101", "A", "20101"), oecd=("wb", "NY.GDP.MKTP.KD.ZG"),
          src="한국은행 ECOS 200Y101 국내총생산(실질성장률)", srcD="세계은행 WDI NY.GDP.MKTP.KD.ZG (OECD members)"),
+    dict(id="gni", tab="경제", chip="실질 GNI 성장률", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("ecos", "200Y101", "A", "20103"), oecd=("wb", "NY.GNP.MKTP.KD.ZG"),
+         src="한국은행 ECOS 200Y101 국민총소득(실질성장률)", srcD="세계은행 WDI NY.GNP.MKTP.KD.ZG (OECD members)"),
+    dict(id="infl", tab="경제", chip="소비자물가 상승률", unit="%", unitD="%p", method="annual", lag=1, better="low",
+         kor=("ecos", "901Y009", "A", "0"), transform="pct", oecd=("wb", "FP.CPI.TOTL.ZG"),
+         src="한국은행 ECOS 901Y009 소비자물가지수(총지수) 전년 대비 상승률", srcD="세계은행 WDI FP.CPI.TOTL.ZG (OECD members)"),
     dict(id="mfg", tab="산업", chip="제조업 실질 성장률", unit="%", unitD="%p", method="annual", lag=2, better="high",
          kor=("ecos", "200Y101", "A", "2010103"), oecd=("wb", "NV.IND.MANF.KD.ZG"),
          src="한국은행 ECOS 200Y101 국내총생산 중 제조업(실질성장률)", srcD="세계은행 WDI NV.IND.MANF.KD.ZG (OECD members, 1998년부터)"),
+    dict(id="inv", tab="산업", chip="설비투자 증가율", unit="%", unitD="%p", method="annual", lag=2, better="high",
+         kor=("ecos", "200Y101", "A", "30103"), oecd=None,
+         src="한국은행 ECOS 200Y101 설비투자(실질증감률)", srcD=""),
+    dict(id="export", tab="산업", chip="실질 수출 증가율", unit="%", unitD="%p", method="annual", lag=2, better="high",
+         kor=("ecos", "200Y101", "A", "30105"), oecd=("wb", "NE.EXP.GNFS.KD.ZG"),
+         src="한국은행 ECOS 200Y101 재화와 서비스의 수출(실질증감률)", srcD="세계은행 WDI NE.EXP.GNFS.KD.ZG (OECD members)"),
     dict(id="house_sale", tab="주거·부동산", chip="실질 집값 상승률(KB)", unit="%", unitD="%p", method="monthly_real", lag=1, better="neutral",
          kor=("ecos", "901Y062", "M", "P63A"), deflator=("ecos", "901Y009", "M", "0"), oecd=None,
          src="한국은행 ECOS 901Y062 KB 주택매매가격지수(전국) ÷ 901Y009 소비자물가지수", srcD=""),
@@ -106,7 +119,10 @@ def from_csv(fname, iso3=None, mean=False):
 
 def load_korea(ind):
     k = ind["kor"]
-    return ecos(k[1], k[2], k[3]) if k[0] == "ecos" else from_csv(k[1], iso3=k[2])
+    s = ecos(k[1], k[2], k[3]) if k[0] == "ecos" else from_csv(k[1], iso3=k[2])
+    if ind.get("transform") == "pct":          # 지수 → 전년 대비 상승률(%)
+        s = (s.pct_change() * 100).dropna().round(2)
+    return s
 
 
 def load_gap(ind, kor):
@@ -213,7 +229,7 @@ def main(out_path=None, today=None):
             problems.append(f"{ind['id']}: {e}")
             print(f"✗ {ind['id']} 실패: {e}")
             continue
-        meta = {k: v for k, v in ind.items() if k not in ("kor", "oecd", "deflator")}
+        meta = {k: v for k, v in ind.items() if k not in ("kor", "oecd", "deflator", "transform")}
         indicators[ind["id"]] = {**meta, "values": res, "latest": latest, "series": series}
         print(f"✓ {ind['tab']} · {ind['chip']}")
 
