@@ -10,6 +10,7 @@
 <script src="assets/common.js" defer></script>
 <script src="assets/indicators.js" defer></script>
 <script src="assets/monster.js" defer></script>
+<script src="assets/cases.js" defer></script>
 </head>
 <body>
 <header class="site-head">
@@ -63,6 +64,18 @@
       <h2 style="font-size:20px">내 기준으로 보기</h2>
       <div class="soon-box">다섯 기준의 비중을 직접 정해 종합 점수를 보는 기능은 준비 중입니다. 기준마다 자료가 시작되는 해가 달라서, 공정하게 비교하는 방법을 먼저 정하고 있습니다.</div>
     </div>
+  </section>
+
+  <section class="caselog" aria-labelledby="case-h">
+    <div class="dex-head">
+      <span class="tag">사건 기록부</span>
+      <h2 id="case-h">대통령 본인의 주요 사건</h2>
+      <p id="case-asof"></p>
+    </div>
+    <div class="case-legend">
+      <span class="case-status st-guilty">유죄 확정</span><span class="case-status st-acq">무죄 확정</span><span class="case-status st-drop">불기소</span><span class="case-status st-none">공소권 없음</span><span class="case-status st-trial">재판 중</span><span class="case-status st-susp">재판 중지</span><span class="case-status st-dec">헌재 결정</span>
+    </div>
+    <div id="cases"><p class="soon-box">불러오는 중…</p></div>
   </section>
 
   <section class="dex" aria-labelledby="dex-h">

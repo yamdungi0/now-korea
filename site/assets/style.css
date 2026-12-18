@@ -146,3 +146,45 @@ footer .wrap{padding-top:24px;padding-bottom:24px;display:flex;flex-wrap:wrap;ga
 .contact-line{font-weight:700}
 .foot-links a{color:var(--ink)}
 @media (max-width:640px){.doc h1{font-size:26px}.dex-pic{width:120px;height:140px}.dex-pic svg{max-width:110px;height:auto}}
+
+/* 사건 기록부 */
+.caselog{margin-top:48px;border:4px solid var(--ink);background:#22223A;color:var(--paper);box-shadow:6px 6px 0 var(--yellow);padding:24px;display:flex;flex-direction:column;gap:18px}
+.caselog .dex-head .tag{background:var(--yellow);color:var(--ink)}
+.caselog .dex-head h2{font-size:24px}
+.caselog .dex-head p{margin:0;font-size:13px;line-height:1.8;color:var(--sand);max-width:900px}
+.case-legend{display:flex;flex-wrap:wrap;gap:6px}
+.case-picker{display:flex;flex-wrap:wrap;gap:8px}
+.case-pick{display:flex;flex-direction:column;align-items:center;gap:2px;width:84px;padding:8px 4px;border:3px solid #55557A;background:#2E2E4A;color:var(--paper);cursor:pointer;font-size:13px;font-weight:700}
+.case-pick img{image-rendering:pixelated}
+.case-pick small{font-size:11px;font-weight:400;color:var(--sand)}
+.case-pick[aria-pressed=true]{background:var(--yellow);color:var(--ink);border-color:var(--paper);box-shadow:3px 3px 0 var(--red)}
+.case-pick[aria-pressed=true] small{color:var(--ink)}
+#case-view{border:3px solid var(--paper);background:var(--paper);color:var(--ink);padding:18px;display:flex;flex-direction:column;gap:14px}
+.case-head{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.case-head img{image-rendering:pixelated;border:3px solid var(--ink);background:#E9E2CF}
+.case-head h3{font-size:24px;font-weight:700}
+.case-term{font-size:14px;color:var(--muted);font-weight:400}
+.case-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.case-stats .stat{font-size:12px;padding:3px 8px;border:2px solid var(--ink)}
+.case-note{margin:0;padding:10px 12px;background:#FFF4CC;border:2px dashed var(--ink);font-size:13px;line-height:1.8}
+.case-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.case-card{border:3px solid var(--ink);background:#fff;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:4px 4px 0 var(--ink);border-left-width:10px}
+.case-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.case-status{font-size:12px;font-weight:700;padding:3px 8px;border:2px solid var(--ink)}
+.case-kind{font-size:11px;padding:2px 6px;border:2px solid var(--ink);background:#fff}
+.case-date{margin-left:auto;font-size:12px;color:var(--muted)}
+.case-title{margin:0;font-size:17px;font-weight:700;line-height:1.5}
+.case-charges{font-size:13px}
+.case-detail{margin:0;font-size:13px;line-height:1.8;color:var(--soft)}
+.case-src{font-size:11px;color:var(--muted)}
+.case-src a{color:var(--blue)}
+.case-empty{padding:16px;border:3px dashed #9A9488;font-size:14px;line-height:1.8}
+:is(.case-status,.stat).st-guilty{background:#CD2E3A;color:#fff}.case-card.st-guilty{border-left-color:#CD2E3A}
+:is(.case-status,.stat).st-acq{background:#2E8B57;color:#fff}.case-card.st-acq{border-left-color:#2E8B57}
+:is(.case-status,.stat).st-drop{background:#7FB8A4;color:var(--ink)}.case-card.st-drop{border-left-color:#7FB8A4}
+:is(.case-status,.stat).st-none{background:#B8B2A6;color:var(--ink)}.case-card.st-none{border-left-color:#B8B2A6}
+:is(.case-status,.stat).st-trial{background:#F2B705;color:var(--ink)}.case-card.st-trial{border-left-color:#F2B705}
+:is(.case-status,.stat).st-susp{background:#8E5BA8;color:#fff}.case-card.st-susp{border-left-color:#8E5BA8}
+:is(.case-status,.stat).st-dec{background:#0047A0;color:#fff}.case-card.st-dec{border-left-color:#0047A0}
+.k-cor{background:#FFE3E5}.k-con{background:#E3ECFF}.k-oth{background:#EFEFEF}
+@media (max-width:640px){.case-picker{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.case-pick{flex:none;width:72px}.caselog{padding:16px}#case-view{padding:12px}}
