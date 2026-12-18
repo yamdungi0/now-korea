@@ -6,18 +6,95 @@
 //   TURNSTILE_SITEKEY  Turnstile 공개 키 (wrangler.jsonc vars)
 //   TURNSTILE_SECRET   Turnstile 비밀 키 (대시보드 비밀값)
 //   HASH_SALT          하루 3번 제한용 비밀 소금 (대시보드 비밀값, 아무 긴 문자열)
+//
+// 글 상태 (pieces.status)
+//   approved  공개          pending  확인 대기 (필터가 애매하다고 본 글)
+//   reported  신고로 가림   hidden   운영자가 숨김 (태극기 칸도 비움)
+//   kept      운영자가 확인하고 다시 공개 (더는 신고로 가려지지 않음)
 
 const MAX_LEN = 100;
 const DAILY_LIMIT = 3;
 const DAILY_TOTAL = 500;          // 하루 전체 상한: 누가 몰래 대량으로 보내도 태극기가 하루에 다 채워지지 않게
 const FLAG_CELLS = 2400;          // 60 × 40 칸
 const ALLOWED_COUNTRIES = ['KR'];  // 남길 수 있는 나라 (읽기는 모두 가능)
+const REPORT_HIDE = 3;            // 서로 다른 사람 3명이 신고하면 가림
+const REPORT_DAILY = 10;          // 한 사람이 하루에 신고할 수 있는 횟수
 const CACHE_SECONDS = 30;          // 조회 결과를 30초 동안 재사용 → DB 읽기 줄이기
 // 낱말 세기에서 뺄 실명 (대통령). 다른 실명은 검토 단계에서 숨김
 const NAMES = ['이승만', '윤보선', '장면', '박정희', '최규하', '전두환', '노태우', '김영삼', '김대중', '노무현', '이명박', '박근혜', '문재인', '윤석열', '이재명'];
 
-// 거르는 말 (부족한 부분은 검토 단계에서 잡습니다)
-const BAD_WORDS = ['씨발', '시발', 'ㅅㅂ', '병신', 'ㅂㅅ', '개새끼', '좆', '존나', 'ㅈㄴ', '니미', '느금', '애미', '애비', '꺼져', '죽어', '틀딱', '한남충', '김치녀', '빨갱이', '토착왜구'];
+// ── 거르기 ─────────────────────────────────────────────────────────────
+// 세 단계: 거절(욕설·멸칭) / 확인 대기(처벌 요구·정치인·정당 이름) / 바로 공개(나머지)
+// 진영과 상관없이 같은 목록을 씀. 목록을 고치면 10분마다 도는 자동 점검이 대기 글에도 다시 적용함.
+const REJECT_SWEAR = ['시발', '시벌', '시팔', '시펄', '병신', '븅신', '빙신', '등신', '좆', '좃같', '존나', '존내', '개새끼', '개새기', '개색기', '개색히', '개세끼',
+  '니미', '느금', '엠창', '애미', '지랄', '염병', '닥쳐', '미친놈', '미친년', '미친새', '샹놈', '샹년', '상년', '호로새', '후레자식'];
+const REJECT_SLUR = ['빨갱이', '좌빨', '좌좀', '수꼴', '수구꼴통', '토착왜구', '대깨문', '대깨윤', '대깨명', '틀딱', '한남충', '김치녀', '김치남', '된장녀',
+  '맘충', '급식충', '일베충', '꼴페미', '페미년', '짱깨', '쪽바리', '똥남아', '전라디언', '기레기', '국개의원', '견찰', '검새', '판새', '개독', '머가리'];
+const HOLD_WORDS = ['홍어', '개딸', '일베', '메갈', '종북', '친일파', '매국', '극우', '극좌', '쓰레기', '사형', '처형', '총살', '교수형', '구속', '감옥', '감방',
+  '탄핵', '하야', '퇴진', '척결', '처단', '박멸', '숙청', '죽어', '죽여', '죽이', '뒤져', '꺼져', '몰아내', '졸라', '새끼',
+  '민주당', '국민의힘', '국힘', '조국혁신당', '혁신당', '개혁신당', '진보당', '정의당', '더불어'];
+const REJECT_JAMO = ['ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅄ', 'ㅈㄴ', 'ㅈㄹ', 'ㄱㅅㄲ', 'ㅁㅊ', 'ㄷㅊ'];   // 초성만 쓴 욕
+const REJECT_LATIN = ['fuck', 'shit', 'bitch', 'sibal', 'ssibal', 'tlqkf', 'qudtls', 'whssk', 'wlfkf'];
+const ALLOW = ['시발점', '시발역', '시발택시'];   // 멀쩡한 말
+
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+const PLAIN = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' }, VOW = { 'ㅢ': 'ㅣ', 'ㅟ': 'ㅣ' };
+// 낱자를 붙여 쓴 것(ㅆㅣ발)은 글자로 합치고, 된소리·비슷한 모음은 기본형으로 (씨발·씌발·쒸발 → 시발)
+function plainSyllables(word) {
+  let out = '';
+  for (let i = 0; i < word.length; i++) {
+    let c = word[i];
+    const ci = CHO.indexOf(c), vi = i + 1 < word.length ? JUNG.indexOf(word[i + 1]) : -1;
+    if (ci >= 0 && vi >= 0) { c = String.fromCharCode(0xAC00 + (ci * 21 + vi) * 28); i++; }
+    const code = c.charCodeAt(0) - 0xAC00;
+    if (code >= 0 && code < 11172) {
+      let cho = CHO[Math.floor(code / 588)], jung = JUNG[Math.floor((code % 588) / 28)];
+      cho = PLAIN[cho] || cho; jung = VOW[jung] || jung;
+      c = String.fromCharCode(0xAC00 + (CHO.indexOf(cho) * 21 + JUNG.indexOf(jung)) * 28 + (code % 28));
+    }
+    out += c;
+  }
+  return out;
+}
+const plainList = (list) => list.map(plainSyllables);
+const P_SWEAR = plainList(REJECT_SWEAR), P_SLUR = plainList(REJECT_SLUR), P_HOLD = plainList(HOLD_WORDS), P_NAMES = plainList(NAMES);
+
+// 한 낱말 안에서 찾으면 확실(거절), 띄어쓰기를 지워야만 찾으면 피하려 한 것일 수 있음(확인 대기)
+function findIn(text, list) {
+  let t = text;
+  for (const w of ALLOW) t = t.split(w).join(' ');
+  const tokens = t.split(/\s+/).map((w) => plainSyllables(w.replace(/[^가-힣ㄱ-ㅎㅏ-ㅣ0-9a-z]/gi, '').replace(/[0-9]/g, ''))).filter(Boolean);
+  if (tokens.some((w) => list.some((b) => w.includes(b)))) return 'word';
+  // 띄어 쓴 욕(씨 발): 낱말이 시작하는 자리에서 시작하는 것만 셈 (도시 발전 × / 시 발 ○)
+  let joined = '', starts = new Set();
+  for (const w of tokens) { starts.add(joined.length); joined += w; }
+  for (const b of list) {
+    for (let i = joined.indexOf(b); i >= 0; i = joined.indexOf(b, i + 1)) if (starts.has(i)) return 'spaced';
+  }
+  return null;
+}
+
+// 결과: { reject: '안내 문구' } · { hold: '까닭' } · {}
+function classify(text) {
+  if (text.length < 2) return { reject: '두 글자 이상 적어 주세요.' };
+  if (text.length > MAX_LEN) return { reject: MAX_LEN + '자까지 남길 수 있어요.' };
+  if (URL_RE.test(text)) return { reject: '링크는 남길 수 없어요.' };
+  if (PHONE_RE.test(text) || EMAIL_RE.test(text)) return { reject: '전화번호나 이메일 같은 개인정보는 남길 수 없어요.' };
+  const jamoOnly = text.replace(/[가-힣]+/g, ' ').replace(/[^ㄱ-ㅎㅏ-ㅣ ]/g, '').split(/\s+/).join(' ');
+  const latin = text.toLowerCase().replace(/[^a-z]/g, '');
+  const swear = findIn(text, P_SWEAR);
+  if (swear === 'word' || REJECT_JAMO.some((j) => jamoOnly.includes(j)) || REJECT_LATIN.some((w) => latin.includes(w))) {
+    return { reject: '비방이나 욕설 대신 바람을 남겨 주세요.' };
+  }
+  const slur = findIn(text, P_SLUR);
+  if (slur === 'word') return { reject: '누군가를 깎아내리는 말 대신 바람을 남겨 주세요.' };
+  if (swear || slur) return { hold: '띄어 쓴 욕설·멸칭일 수 있음' };
+  if (findIn(text, P_HOLD)) return { hold: '처벌 요구·정치 표현' };
+  if (findIn(text, P_NAMES)) return { hold: '정치인 이름' };
+  if ((text.match(/[가-힣]/g) || []).length < 2) return { hold: '한글이 거의 없음' };
+  return {};
+}
+
 const URL_RE = /(https?:\/\/|www\.|\.(com|net|org|kr|io|me|xyz|co)\b|t\.me\/|open\.kakao)/i;
 const PHONE_RE = /(\d{2,3}[-.\s]?\d{3,4}[-.\s]?\d{4})/;
 const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
@@ -44,15 +121,8 @@ function cleanText(raw) {
     .trim();
 }
 
-function checkText(text) {
-  if (text.length < 2) return '두 글자 이상 적어 주세요.';
-  if (text.length > MAX_LEN) return MAX_LEN + '자까지 남길 수 있어요.';
-  if (URL_RE.test(text)) return '링크는 남길 수 없어요.';
-  if (PHONE_RE.test(text) || EMAIL_RE.test(text)) return '전화번호나 이메일 같은 개인정보는 남길 수 없어요.';
-  const squashed = text.replace(/[\s.\-_*~!?,]/g, '');
-  if (BAD_WORDS.some((w) => squashed.includes(w))) return '비방이나 욕설 대신 바람을 남겨 주세요.';
-  return null;
-}
+// DB 시각(세계 표준시) → 한국 날짜
+const kstDate = (t) => new Date(Date.parse(t.replace(' ', 'T') + 'Z') + 9 * 3600 * 1000).toISOString().slice(0, 10);
 
 function limitKeyOf(ip) {
   if (!ip.includes(':')) return ip;                       // IPv4 그대로
@@ -101,7 +171,7 @@ async function listPieces(env) {
   const [last, hidden, approved] = await Promise.all([
     env.DB.prepare('SELECT MAX(id) AS n FROM pieces').first(),
     env.DB.prepare("SELECT id FROM pieces WHERE status = 'hidden' ORDER BY id DESC LIMIT 2400").all(),
-    env.DB.prepare("SELECT id, text, created_at FROM pieces WHERE status = 'approved' ORDER BY id DESC LIMIT 200").all()
+    env.DB.prepare("SELECT id, text, created_at FROM pieces WHERE status IN ('approved', 'kept') ORDER BY id DESC LIMIT 200").all()
   ]);
   const lastId = (last && last.n) || 0;
   const hiddenIds = hidden.results.map((r) => r.id);
@@ -110,7 +180,7 @@ async function listPieces(env) {
     total: lastId - hiddenIds.length,
     cells: FLAG_CELLS,
     hidden: hiddenIds,
-    approved: approved.results.map((r) => ({ id: r.id, text: r.text, at: r.created_at.slice(0, 10) })),
+    approved: approved.results.map((r) => ({ id: r.id, text: r.text, at: kstDate(r.created_at) })),
     words: topWords(approved.results.map((r) => r.text))
   };
   MEMO = { t: Date.now(), data };
@@ -122,66 +192,123 @@ async function onePiece(env, id) {
   if (!Number.isInteger(id) || id < 1) return json({ error: '조각 번호가 올바르지 않아요.' }, 400);
   const r = await env.DB.prepare('SELECT id, text, status, created_at FROM pieces WHERE id = ?').bind(id).first();
   if (!r || r.status === 'hidden') return json({ id, state: 'none' }, 404);
-  if (r.status !== 'approved') return json({ id, state: 'pending', at: r.created_at.slice(0, 10) });
-  return json({ id, state: 'approved', text: r.text, at: r.created_at.slice(0, 10) }, 200, { 'cache-control': 'public, max-age=300' });
+  if (r.status === 'reported') return json({ id, state: 'reported', at: kstDate(r.created_at) });
+  if (r.status !== 'approved' && r.status !== 'kept') return json({ id, state: 'pending', at: kstDate(r.created_at) });
+  return json({ id, state: 'approved', text: r.text, at: kstDate(r.created_at), reportable: r.status === 'approved' }, 200, { 'cache-control': 'public, max-age=60' });
 }
+
+// 남기기·신고 공통: 우리 사이트에서, 한국에서, 사람이 보낸 JSON 인지 확인
+async function readRequest(request, env) {
+  const url = new URL(request.url);
+  const origin = request.headers.get('origin');
+  if (origin && origin !== url.origin) return { error: json({ error: '다른 사이트에서는 보낼 수 없어요.' }, 403) };
+  const country = (request.cf && request.cf.country) || 'XX';
+  if (!ALLOWED_COUNTRIES.includes(country)) {
+    return { error: json({ error: '한국에서만 남길 수 있어요. 해외에서 보내는 응원(무궁화 조각보)은 준비 중이에요.' }, 403) };
+  }
+  if (!(request.headers.get('content-type') || '').includes('application/json')) return { error: json({ error: '잘못된 요청이에요.' }, 415) };
+  if (Number(request.headers.get('content-length') || 0) > 4000) return { error: json({ error: '보낸 내용이 너무 길어요.' }, 413) };
+  const raw = await request.text();
+  if (raw.length > 4000) return { error: json({ error: '보낸 내용이 너무 길어요.' }, 413) };
+  let body;
+  try { body = JSON.parse(raw); } catch { return { error: json({ error: '잘못된 요청이에요.' }, 400) }; }
+  if (!body || typeof body !== 'object') return { error: json({ error: '잘못된 요청이에요.' }, 400) };
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);   // 한국 날짜
+  return { url, country, body, ip, day };
+}
+
+const bump = (env, day, key) => env.DB.prepare(
+  'INSERT INTO daily_limits (day, key, n) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1 RETURNING n'
+).bind(day, key).first();
 
 // POST /api/pieces — 바람 한 줄 남기기
 async function addPiece(request, env) {
-  const url = new URL(request.url);
-  const origin = request.headers.get('origin');
-  if (origin && origin !== url.origin) return json({ error: '다른 사이트에서는 남길 수 없어요.' }, 403);
-
-  const country = (request.cf && request.cf.country) || 'XX';
-  if (!ALLOWED_COUNTRIES.includes(country)) {
-    return json({ error: '조각은 한국에서만 남길 수 있어요. 해외에서 보내는 응원(무궁화 조각보)은 준비 중입니다.' }, 403);
-  }
-
-  if (!(request.headers.get('content-type') || '').includes('application/json')) return json({ error: '잘못된 요청이에요.' }, 415);
-  const len = Number(request.headers.get('content-length') || 0);
-  if (len > 4000) return json({ error: '보낸 내용이 너무 길어요.' }, 413);
-  const raw = await request.text();
-  if (raw.length > 4000) return json({ error: '보낸 내용이 너무 길어요.' }, 413);
-  let body;
-  try { body = JSON.parse(raw); } catch { return json({ error: '잘못된 요청이에요.' }, 400); }
-  if (!body || typeof body !== 'object') return json({ error: '잘못된 요청이에요.' }, 400);
+  const q = await readRequest(request, env);
+  if (q.error) return q.error;
+  const { url, country, body, ip, day } = q;
 
   const text = cleanText(body.text);
-  const bad = checkText(text);
-  if (bad) return json({ error: bad }, 400);
+  const verdict = classify(text);
+  if (verdict.reject) return json({ error: verdict.reject }, 400);
 
-  const ip = request.headers.get('cf-connecting-ip') || '';
   if (!(await verifyTurnstile(env, body.token, ip, url.hostname))) {
     return json({ error: '사람 확인이 끝나지 않았어요. 잠시 뒤 다시 눌러 주세요.' }, 400);
   }
 
   // 하루 3번 제한: IP는 저장하지 않고, 오늘 날짜·비밀 소금과 섞은 해시만 씀
-  const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);   // 한국 날짜
   const key = await sha256hex(limitKeyOf(ip) + '|' + day + '|' + env.HASH_SALT);
-  const row = await env.DB.prepare(
-    'INSERT INTO daily_limits (day, key, n) VALUES (?, ?, 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1 RETURNING n'
-  ).bind(day, key).first();
+  const row = await bump(env, day, key);
   if (row && row.n > DAILY_LIMIT) {
     return json({ error: '오늘은 ' + DAILY_LIMIT + '번 모두 남기셨어요. 내일 다시 찾아 주세요.' }, 429);
   }
   // 한 사람 제한을 넘지 않은 요청만 하루 전체 수에 셈
-  const all = await env.DB.prepare(
-    "INSERT INTO daily_limits (day, key, n) VALUES (?, '*전체*', 1) ON CONFLICT(day, key) DO UPDATE SET n = n + 1 RETURNING n"
-  ).bind(day).first();
+  const all = await bump(env, day, '*전체*');
   if (all && all.n > DAILY_TOTAL) {
     return json({ error: '오늘은 조각이 많이 모였어요. 내일 다시 이어 주세요.' }, 429);
   }
 
+  const status = verdict.hold ? 'pending' : 'approved';   // 필터를 깨끗이 통과하면 바로 공개
   const saved = await env.DB.prepare(
-    "INSERT INTO pieces (text, country, status) VALUES (?, ?, 'pending') RETURNING id"
-  ).bind(text, country).first();
+    'INSERT INTO pieces (text, country, status) VALUES (?, ?, ?) RETURNING id'
+  ).bind(text, country, status).first();
 
   // 이틀 지난 제한 기록은 지움
   await env.DB.prepare("DELETE FROM daily_limits WHERE day < date('now', '-2 days')").run();
 
   MEMO = null;   // 새 조각이 바로 보이게
-  return json({ ok: true, id: saved.id, left: Math.max(0, DAILY_LIMIT - (row ? row.n : 1)),
-    message: '조각이 이어졌어요! 글은 검토 뒤 공개돼요.' }, 201);
+  return json({ ok: true, id: saved.id, status, left: Math.max(0, DAILY_LIMIT - (row ? row.n : 1)) }, 201);
+}
+
+// 신고 기록 표 (없으면 만듦 — 데이터베이스 콘솔에서 따로 만들 필요 없게)
+let REPORTS_READY = false;
+async function ensureReports(env) {
+  if (REPORTS_READY) return;
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS reports (piece_id INTEGER NOT NULL, key TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (datetime(\'now\')), PRIMARY KEY (piece_id, key))').run();
+  REPORTS_READY = true;
+}
+
+// POST /api/report — 공개된 글 신고. 서로 다른 사람 3명이면 가림 (운영자가 다시 살릴 수 있음)
+async function reportPiece(request, env) {
+  const q = await readRequest(request, env);
+  if (q.error) return q.error;
+  const { url, body, ip, day } = q;
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id < 1) return json({ error: '조각 번호가 올바르지 않아요.' }, 400);
+  if (!(await verifyTurnstile(env, body.token, ip, url.hostname))) {
+    return json({ error: '사람 확인이 끝나지 않았어요. 잠시 뒤 다시 눌러 주세요.' }, 400);
+  }
+  const daily = await bump(env, day, await sha256hex('report|' + limitKeyOf(ip) + '|' + day + '|' + env.HASH_SALT));
+  if (daily && daily.n > REPORT_DAILY) return json({ error: '오늘은 신고를 많이 하셨어요. 내일 다시 해 주세요.' }, 429);
+
+  const piece = await env.DB.prepare('SELECT status FROM pieces WHERE id = ?').bind(id).first();
+  if (!piece || piece.status !== 'approved') return json({ ok: true, hidden: piece && piece.status === 'reported' });
+
+  await ensureReports(env);
+  // 같은 사람이 같은 글을 여러 번 신고해도 한 번만 셈 (날짜 없이 섞은 암호 값)
+  const who = await sha256hex('reporter|' + limitKeyOf(ip) + '|' + env.HASH_SALT);
+  await env.DB.prepare('INSERT OR IGNORE INTO reports (piece_id, key) VALUES (?, ?)').bind(id, who).run();
+  const c = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE piece_id = ?').bind(id).first();
+  let hidden = false;
+  if (c && c.n >= REPORT_HIDE) {
+    await env.DB.prepare("UPDATE pieces SET status = 'reported' WHERE id = ? AND status = 'approved'").bind(id).run();
+    hidden = true; MEMO = null;
+  }
+  return json({ ok: true, hidden });
+}
+
+// 10분마다: 확인 대기 글을 지금 필터로 다시 보고, 깨끗하면 공개 · 오래된 기록 지우기
+async function sweep(env) {
+  const { results } = await env.DB.prepare("SELECT id, text FROM pieces WHERE status = 'pending' ORDER BY id LIMIT 500").all();
+  const ok = results.filter((r) => { const v = classify(r.text); return !v.reject && !v.hold; }).map((r) => r.id);
+  for (let i = 0; i < ok.length; i += 50) {
+    const ids = ok.slice(i, i + 50);
+    await env.DB.prepare(`UPDATE pieces SET status = 'approved' WHERE status = 'pending' AND id IN (${ids.map(() => '?').join(',')})`).bind(...ids).run();
+  }
+  await env.DB.prepare("DELETE FROM daily_limits WHERE day < date('now', '-2 days')").run();
+  await ensureReports(env);
+  await env.DB.prepare("DELETE FROM reports WHERE created_at < datetime('now', '-30 days')").run();
+  return ok.length;
 }
 
 export default {
@@ -204,6 +331,10 @@ export default {
       if (url.pathname === '/api/piece' && request.method === 'GET') {
         return await onePiece(env, Number(url.searchParams.get('id')));
       }
+      if (url.pathname === '/api/report') {
+        if (request.method === 'POST') return await reportPiece(request, env);
+        return json({ error: '허용되지 않는 방식이에요.' }, 405, { allow: 'POST' });
+      }
       if (url.pathname === '/api/pieces') {
         if (request.method === 'GET') {
           return json(await listPieces(env), 200, { 'cache-control': 'public, max-age=' + CACHE_SECONDS });
@@ -216,5 +347,11 @@ export default {
       console.error(e);
       return json({ error: '잠시 문제가 생겼어요. 조금 뒤 다시 시도해 주세요.' }, 500);
     }
+  },
+
+  // 10분마다 Cloudflare가 부름 (wrangler.jsonc 의 triggers)
+  async scheduled(event, env, ctx) {
+    if (!env.DB) return;
+    ctx.waitUntil(sweep(env).then((n) => console.log('자동 공개', n)));
   }
 };
