@@ -158,7 +158,7 @@ def get_json(url, label, params=None, tries=3, text=False):
     for n in range(1, tries + 1):
         t0 = time.time()
         try:
-            r = requests.get(url, params=params, timeout=(10, 40))
+            r = requests.get(url, params=params, timeout=(10, 60))
             r.raise_for_status()
             j = r.text if text else r.json()
             print(f"   ↳ {label}: {time.time() - t0:.1f}초" + (f" ({n}번째 시도)" if n > 1 else ""))
@@ -277,12 +277,30 @@ def manual(name):
     return pd.Series(df["value"].astype(float).values, index=df["year"].astype(int).values).sort_index()
 
 
+_GDP_CACHE = {}
+
+
+def nominal_gdp_won():
+    """명목 GDP(원). 한국은행 ECOS(십억원)를 먼저 쓰고, 안 되면 세계은행"""
+    if "v" in _GDP_CACHE:
+        return _GDP_CACHE["v"]
+    try:
+        g = ecos("200Y105", "A", "1400") * 1e9      # 국내총생산(시장가격), 명목, 십억원
+        if g.empty or not (1e15 < g.get(2023, 0) < 6e15):   # 2023년 약 2,400조 원이어야 정상
+            raise RuntimeError("값이 예상 범위를 벗어남")
+    except Exception as e:
+        print(f"   ↳ 한국은행 명목 GDP 실패({type(e).__name__}) → 세계은행으로")
+        g = worldbank("NY.GDP.MKTP.CN", "KOR")
+    _GDP_CACHE["v"] = g
+    return g
+
+
 def apply_transform(ind, s):
     if ind.get("transform") == "real_pct":     # 명목 → 물가 뺀 실질 → 전년 대비 %
         cpi = ecos("901Y009", "A", "0")
         return ((s / cpi).dropna().pct_change() * 100).dropna().round(2)
     if ind.get("transform") == "per_gdp":      # 억원 → 명목 GDP 대비 %
-        gdp = worldbank("NY.GDP.MKTP.CN", "KOR")
+        gdp = nominal_gdp_won()
         return (s * 1e8 / gdp * 100).dropna().round(3)
     if ind.get("transform") == "x100":         # 0~1 → 0~100 (이미 0~100 이면 그대로)
         return (s * 100).round(2) if s.max() <= 1.5 else s
