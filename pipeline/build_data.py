@@ -24,6 +24,7 @@ import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 ECOS_KEY = os.environ.get("ECOS_KEY", "")
+KOSIS_KEY = os.environ.get("KOSIS_KEY", "")
 MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 없음'
 
 # ─────────────────────────────────────────────────────────────
@@ -31,13 +32,16 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #
 #  kor     : 한국 값을 어디서 가져올지
 #            ("ecos", 통계표, 주기 A/M, 항목코드) · ("csv", 파일, 나라코드)
+#            ("kosis", 기관, 통계표, 항목, 분류) = 통계청 KOSIS 연간 값
 #            ("wb", 코드) = 세계은행 한국 값 · ("bis", 나라) = BIS 가계부채/GDP (해마다 4분기 값)
 #  oecd    : OECD 비교 방법 (없으면 None)
 #            ("wb", 코드)      = 위 한국 값 − 세계은행 OECD 평균
 #            ("wb_gap", 코드)  = 세계은행 한국 − 세계은행 OECD 평균 (같은 방식끼리)
 #            ("csv_mean", 파일) = 같은 파일의 OECD 38개국 단순평균
+#            ("kosis_mean", [나라 코드들]) = 같은 KOSIS 표의 OECD 나라 단순평균 (그해 10개국 이상)
 #            ("bis_mean", [나라들]) = BIS 자료가 있는 OECD 나라들의 단순평균 (그해 10개국 이상일 때만)
 #  transform: "pct" 이면 지수를 전년 대비 상승률(%)로 바꿔서 씀 (예: 물가지수)
+#             "x100" 이면 0~1 값을 0~100 으로 (예: 지니계수 0.33 → 33)
 #             "diff" 이면 전년 대비 증감(%p)으로 바꿔서 씀 (예: 가계부채/GDP 비율)
 #  method  : "derived" 이면 parts 에 적은 지표들의 값을 더함 (예: 경제고통지수 = 물가 + 실업률)
 #  method  : "annual"(연간값을 재임 일수로 가중) · "monthly_real"(월별 지수 ÷ 물가, 재임 중 연평균 상승률)
@@ -45,6 +49,10 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #  better  : "high"(높을수록 좋음) · "low"(낮을수록 좋음) · "neutral"(좋고 나쁨을 나누지 않음)
 # ─────────────────────────────────────────────────────────────
 BIS_OECD = ['KR', 'US', 'JP', 'DE', 'FR', 'GB', 'IT', 'CA', 'AU', 'ES', 'NL', 'SE', 'CH', 'BE', 'AT', 'DK', 'FI', 'NO', 'IE', 'PT', 'GR', 'NZ', 'MX', 'TR', 'PL', 'CZ', 'HU', 'IL', 'CL', 'CO', 'LU']
+
+# OECD 38개국의 KOSIS 국제통계 나라 코드 (ISO 숫자 앞에 A)
+OECD_ISO = ["A" + c for c in "036 040 056 124 152 170 188 203 208 233 246 250 276 300 348 352 372 376 380 392 410 428 "
+            "440 442 484 528 554 578 616 620 703 705 724 752 756 792 826 840".split()]
 
 INDICATORS = [
     dict(id="gdp", tab="경제", chip="실질 GDP 성장률", unit="%", unitD="%p", method="annual", lag=1, better="high",
@@ -62,6 +70,9 @@ INDICATORS = [
     dict(id="hhdebt", tab="경제", chip="가계부채/GDP", unit="%p", unitD="%p", method="annual", lag=1, better="low",
          kor=("bis", "KR"), transform="diff", oecd=("bis_mean", BIS_OECD),
          src="국제결제은행(BIS) 가계부채/GDP(연말 기준) 1962~", srcD="BIS 자료가 있는 OECD 30개국 안팎의 단순평균"),
+    dict(id="gini", tab="경제", chip="지니계수", unit="", unitD="", method="annual", lag=1, better="low",
+         kor=("kosis", "101", "DT_2BS05", "T1", "A410"), transform="x100", oecd=("kosis_mean", OECD_ISO),
+         src="OECD 소득분배 자료(KOSIS 국제통계) 가처분소득 지니계수 ×100", srcD="같은 자료의 OECD 회원국 단순평균"),
     dict(id="rnd", tab="산업", chip="GDP 대비 R&D 투자 비중", unit="%", unitD="%p", method="annual", lag=2, better="high",
          kor=("wb", "GB.XPD.RSDV.GD.ZS"), oecd=("wb", "GB.XPD.RSDV.GD.ZS"),
          src="세계은행 WDI GB.XPD.RSDV.GD.ZS (UNESCO 통계, 1996~)", srcD="세계은행 WDI 같은 지표 (OECD members)"),
@@ -77,12 +88,21 @@ INDICATORS = [
     dict(id="house_rent", tab="주거·부동산", chip="실질 전세가 상승률(KB)", unit="%", unitD="%p", method="monthly_real", lag=1, better="neutral",
          kor=("ecos", "901Y063", "M", "P64A"), deflator=("ecos", "901Y009", "M", "0"), oecd=None,
          src="한국은행 ECOS 901Y063 KB 주택전세가격지수(전국) ÷ 901Y009 소비자물가지수", srcD=""),
+    dict(id="house_supply", tab="주거·부동산", chip="주택보급률", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("ecos", "901Y106", "A", "SALL"), oecd=None,
+         src="한국은행 ECOS 901Y106 주택보급률(전국, 국토교통부) 2010~", srcD=""),
     dict(id="emp", tab="일자리", chip="고용률(15세 이상)", unit="%", unitD="%p", method="annual", lag=1, better="high",
          kor=("ecos", "901Y027", "A", "I61E"), oecd=("wb_gap", "SL.EMP.TOTL.SP.ZS"),
          src="한국은행 ECOS 901Y027 경제활동인구 고용률(2000년부터)", srcD="세계은행 WDI SL.EMP.TOTL.SP.ZS (ILO 추정, 한국·OECD members)"),
     dict(id="unemp", tab="일자리", chip="실업률", unit="%", unitD="%p", method="annual", lag=1, better="low",
          kor=("ecos", "901Y027", "A", "I61BC"), oecd=("wb_gap", "SL.UEM.TOTL.ZS"),
          src="한국은행 ECOS 901Y027 경제활동인구 실업률(2000년부터)", srcD="세계은행 WDI SL.UEM.TOTL.ZS (ILO 추정, 한국·OECD members)"),
+    dict(id="youth_emp", tab="일자리", chip="청년 고용률", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("kosis", "101", "INH_1DA7015S", "T90", "00"), oecd=("wb_gap", "SL.EMP.1524.SP.ZS"),
+         src="통계청 경제활동인구조사 청년(15~29세) 고용률 (KOSIS)", srcD="세계은행 15~24세 고용률: 한국 − OECD 평균 (ILO 추정)"),
+    dict(id="nonreg", tab="일자리", chip="비정규직 비율", unit="%", unitD="%p", method="annual", lag=1, better="low",
+         kor=("kosis", "101", "DT_1YL15002", "T001", "00"), oecd=None,
+         src="통계청 경제활동인구조사 근로형태별 부가조사(8월) 비정규직 비율 (KOSIS)", srcD=""),
     dict(id="cpi_ti", tab="부패", chip="부패인식지수(CPI)", unit="점", unitD="점", method="annual", lag=1, better="high",
          kor=("csv", "ti_cpi_2012_2025.csv", "KOR"), oecd=("csv_mean", "ti_cpi_2012_2025.csv"),
          src="국제투명성기구 부패인식지수(CPI) 2012~2025", srcD="같은 자료의 OECD 38개국 단순평균"),
@@ -122,7 +142,10 @@ def get_json(url, label, params=None, tries=3, text=False):
             print(f"   ↳ {label}: {time.time() - t0:.1f}초 만에 실패 ({n}/{tries}) {type(e).__name__}")
             if n < tries:
                 time.sleep(3 ** n)
-    msg = str(last).replace(ECOS_KEY, "***") if ECOS_KEY else str(last)   # 로그에 인증키가 찍히지 않게
+    msg = str(last)
+    for k in (ECOS_KEY, KOSIS_KEY):            # 로그에 인증키가 찍히지 않게
+        if k:
+            msg = msg.replace(k, "***")
     raise RuntimeError(f"{label} 를 {tries}번 시도했지만 실패: {msg[:300]}")
 
 
@@ -176,7 +199,36 @@ def bis(country):
     return s
 
 
+_KOSIS_CACHE = {}
+
+
+def kosis(org, tbl, itm, obj1):
+    """KOSIS 연간 자료 → {분류코드: 연도별 값}. obj1 = "ALL" 이면 모든 분류"""
+    key = (org, tbl, itm, obj1)
+    if key in _KOSIS_CACHE:
+        return _KOSIS_CACHE[key]
+    if not KOSIS_KEY:
+        raise RuntimeError("KOSIS_KEY 가 없습니다 (깃허브 Secrets 에 넣어 주세요)")
+    import re
+    t = get_json("https://kosis.kr/openapi/Param/statisticsParameterData.do", f"통계청 {tbl}",
+                 params={"method": "getList", "apiKey": KOSIS_KEY, "orgId": org, "tblId": tbl, "itmId": itm,
+                         "objL1": obj1, "format": "json", "jsonVD": "Y", "prdSe": "Y",
+                         "startPrdDe": "1960", "endPrdDe": "2035"}, text=True)
+    t = re.sub(r'([{,])\s*([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', t)   # 따옴표 없는 키 고치기
+    rows = json.loads(t)
+    if isinstance(rows, dict):
+        raise RuntimeError(f"KOSIS {tbl}: {rows}")
+    df = pd.DataFrame(rows)
+    df["v"] = pd.to_numeric(df["DT"], errors="coerce")
+    df["y"] = df["PRD_DE"].astype(str).str[:4].astype(int)
+    out = {c: g.dropna(subset=["v"]).groupby("y")["v"].last().sort_index() for c, g in df.groupby("C1")}
+    _KOSIS_CACHE[key] = out
+    return out
+
+
 def apply_transform(ind, s):
+    if ind.get("transform") == "x100":         # 0~1 → 0~100 (이미 0~100 이면 그대로)
+        return (s * 100).round(2) if s.max() <= 1.5 else s
     if ind.get("transform") == "pct":          # 지수 → 전년 대비 상승률(%)
         return (s.pct_change() * 100).dropna().round(2)
     if ind.get("transform") == "diff":         # 비율 → 전년 대비 증감(%p)
@@ -198,6 +250,11 @@ def load_korea(ind):
         s = worldbank(k[1], "KOR")
     elif k[0] == "bis":
         s = bis(k[1])
+    elif k[0] == "kosis":
+        tbl = kosis(k[1], k[2], k[3], "ALL" if (ind.get("oecd") or ("",))[0] == "kosis_mean" else k[4])
+        if k[4] not in tbl:
+            raise RuntimeError(f"KOSIS {k[2]} 에 {k[4]} 가 없습니다: {list(tbl)[:10]}")
+        s = tbl[k[4]]
     else:
         s = from_csv(k[1], iso3=k[2])
     return apply_transform(ind, s)
@@ -211,6 +268,12 @@ def load_gap(ind, kor):
         return (kor - worldbank(o[1], "OED")).dropna()
     if o[0] == "wb_gap":
         return (worldbank(o[1], "KOR") - worldbank(o[1], "OED")).dropna()
+    if o[0] == "kosis_mean":
+        k = ind["kor"]
+        tbl = kosis(k[1], k[2], k[3], "ALL")
+        panel = pd.DataFrame({c: apply_transform(ind, tbl[c]) for c in o[1] if c in tbl})
+        avg = panel.mean(axis=1)[panel.notna().sum(axis=1) >= 10]
+        return (kor - avg).dropna().round(2)
     if o[0] == "bis_mean":
         cols = {}
         for c in o[1]:
