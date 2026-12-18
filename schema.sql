@@ -29,3 +29,11 @@ CREATE TABLE IF NOT EXISTS daily_limits (
 -- 숨기기 (태극기 조각도 사라짐):
 --   UPDATE pieces SET status = 'hidden' WHERE id = 4;
 -- ─────────────────────────────────────────────
+
+-- 신고 기록: 누가 신고했는지는 되돌릴 수 없는 암호 값으로만 남김 (서버가 처음 신고 때 자동으로 만듦)
+CREATE TABLE IF NOT EXISTS reports (
+  piece_id   INTEGER NOT NULL,
+  key        TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (piece_id, key)
+);

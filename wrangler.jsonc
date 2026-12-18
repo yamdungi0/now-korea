@@ -16,6 +16,10 @@
       "database_id": "c5a2a2eb-1b7a-4552-af9e-454946760808"
     }
   ],
+  // 10분마다 확인 대기 글을 다시 보고 깨끗하면 자동 공개
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
   "vars": {
     // Turnstile 공개 키 (공개돼도 괜찮은 값). 비어 있으면 조각보는 '준비 중'으로 보임
     "TURNSTILE_SITEKEY": "0x4AAAAAAG1_hkqEghfhzsGr"

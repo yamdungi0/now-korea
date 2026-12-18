@@ -51,6 +51,25 @@
   })();
   const PIECE_OF = new Map(ORDER.map((cell, r) => [cell, r + 1]));   // 칸 → 조각 번호
 
+  // 사람 확인(Turnstile) 통과증: 남기기와 신고가 함께 씀 (한 번 쓰면 새로 받음)
+  const TS = { token: '', widget: null, onChange: () => {} };
+  const useToken = () => { const t = TS.token; TS.token = ''; if (TS.widget !== null && window.turnstile) window.turnstile.reset(TS.widget); TS.onChange(); return t; };
+
+  // 신고 버튼: 공개된 글 옆에 붙음
+  function reportButton(id) {
+    const b = el('button', { type: 'button', class: 'report', title: id + '번 조각 신고' }, '신고');
+    b.addEventListener('click', async () => {
+      if (!TS.token) { b.textContent = '잠시 뒤 다시 눌러 주세요'; return; }
+      b.disabled = true; b.textContent = '보내는 중…';
+      try {
+        const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, token: useToken() }) });
+        const out = await r.json();
+        b.textContent = !r.ok ? (out.error || '보내지 못했어요') : out.hidden ? '신고가 모여 가려졌어요' : '신고했어요 · 3번 모이면 가려져요';
+      } catch { b.textContent = '보내지 못했어요'; b.disabled = false; }
+    });
+    return b;
+  }
+
   function paint(P) {
     const cells = document.getElementById('flag').children;
     const hidden = new Set(P.hidden);
@@ -69,8 +88,8 @@
     try {
       const r = await (await fetch('/api/piece?id=' + id)).json();
       view.replaceChildren(...(r.state === 'approved'
-        ? [el('b', {}, id + '번 조각 · ' + r.at + ' '), '“' + r.text + '”']
-        : [el('b', {}, id + '번 조각 '), r.state === 'pending' ? '· 검토 중인 바람이에요' : '· 볼 수 없는 조각이에요']));
+        ? [el('b', {}, id + '번 조각 · ' + r.at + ' '), '“' + r.text + '” ', r.reportable ? reportButton(id) : '']
+        : [el('b', {}, id + '번 조각 '), r.state === 'pending' ? '· 확인 중인 바람이에요' : r.state === 'reported' ? '· 신고가 모여 잠시 가려진 바람이에요' : '· 볼 수 없는 조각이에요']));
     } catch { view.textContent = '조각을 불러오지 못했어요'; }
   }
 
@@ -84,7 +103,7 @@
       style: 'font-size:' + Math.round(14 + (max === min ? 10 : (n - min) / (max - min) * 22)) + 'px;color:' + COL[i % COL.length]
     }, w)));
     document.getElementById('recent').replaceChildren(...P.approved.slice(0, 8).map((x) =>
-      el('li', {}, el('span', { class: 'small muted' }, x.id + '번 · ' + x.at), el('span', {}, x.text))));
+      el('li', {}, el('span', { class: 'small muted' }, x.id + '번 · ' + x.at, ' ', reportButton(x.id)), el('span', {}, x.text))));
   }
 
   // 바람 남기기
@@ -92,7 +111,7 @@
     const form = document.getElementById('wish-form'), ta = document.getElementById('wish'),
       send = document.getElementById('wish-send'), msg = document.getElementById('wish-msg'),
       count = document.getElementById('wish-count');
-    let cfg, token = '', widget = null, P;
+    let cfg, P;
     try {
       const r = await fetch('/api/config');
       cfg = await r.json();
@@ -107,7 +126,8 @@
     document.getElementById('flag').addEventListener('click', (e) => { const i = e.target.dataset && e.target.dataset.i; if (i !== undefined) showPiece(Number(i)); });
 
     ta.disabled = false; ta.maxLength = cfg.maxLen;
-    const upd = () => { count.textContent = ta.value.length + ' / ' + cfg.maxLen; send.disabled = ta.value.trim().length < 2 || !token; };
+    const upd = () => { count.textContent = ta.value.length + ' / ' + cfg.maxLen; send.disabled = ta.value.trim().length < 2 || !TS.token; };
+    TS.onChange = upd;
     ta.addEventListener('input', upd);
     msg.textContent = '';
 
@@ -116,11 +136,11 @@
     sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
     sc.async = true;
     sc.onload = () => {
-      widget = window.turnstile.render('#ts', {
+      TS.widget = window.turnstile.render('#ts', {
         sitekey: cfg.sitekey, language: 'ko', appearance: 'interaction-only',
-        callback: (t) => { token = t; upd(); },
-        'expired-callback': () => { token = ''; upd(); },
-        'error-callback': () => { token = ''; upd(); msg.textContent = '사람 확인을 불러오지 못했어요. 새로고침해 주세요.'; }
+        callback: (t) => { TS.token = t; upd(); },
+        'expired-callback': () => { TS.token = ''; upd(); },
+        'error-callback': () => { TS.token = ''; upd(); msg.textContent = '사람 확인을 불러오지 못했어요. 새로고침해 주세요.'; }
       });
     };
     sc.onerror = () => { msg.textContent = '사람 확인을 불러오지 못했어요. 새로고침해 주세요.'; };
@@ -132,18 +152,18 @@
       send.disabled = true; msg.textContent = '보내는 중…';
       try {
         const r = await fetch('/api/pieces', { method: 'POST', headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ text: ta.value, token }) });
+          body: JSON.stringify({ text: ta.value, token: useToken() }) });
         const out = await r.json();
         if (!r.ok) { msg.textContent = out.error || '보내지 못했어요.'; }
         else {
-          msg.replaceChildren(el('b', {}, out.id + '번 조각'), '이 이어졌어요! 글은 검토 뒤 공개돼요 · 오늘 남은 횟수 ' + out.left + '번');
+          msg.replaceChildren(el('b', {}, out.id + '번 조각'), out.status === 'approved'
+            ? '이 이어졌어요! 바람이 바로 공개됐어요 · 오늘 남은 횟수 ' + out.left + '번'
+            : '이 이어졌어요! 정치인·정당 이름이나 강한 표현이 있어 확인 뒤 공개돼요 · 오늘 남은 횟수 ' + out.left + '번');
           ta.value = '';
           P = await (await fetch('/api/pieces', { cache: 'no-store' })).json();
-          paint(P);
+          paint(P); drawWords(P);
         }
       } catch { msg.textContent = '보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
-      token = '';
-      if (widget !== null && window.turnstile) window.turnstile.reset(widget);
       upd();
     });
   }
