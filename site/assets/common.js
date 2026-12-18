@@ -39,6 +39,15 @@ window.JK = (function () {
     document.querySelectorAll('[data-open-intro]').forEach((b) => b.addEventListener('click', () => { m.hidden = false; m.querySelector('button').focus(); }));
     if (!seen) { m.hidden = false; m.querySelector('button').focus(); }
   }
+  // 문의·정정 요청 이메일: 주소가 생기면 아래 따옴표 안에만 적으면 모든 페이지에 나옵니다
+  const CONTACT = 'yamdungi0@gmail.com';
+  function contact() {
+    document.querySelectorAll('[data-contact]').forEach((s) => {
+      if (!CONTACT) { s.textContent = '이메일 준비 중'; return; }
+      s.replaceChildren(el('a', { href: 'mailto:' + CONTACT }, CONTACT));
+    });
+  }
   document.addEventListener('DOMContentLoaded', intro);
+  document.addEventListener('DOMContentLoaded', contact);
   return { data, num, el };
 })();
