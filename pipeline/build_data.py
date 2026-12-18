@@ -15,6 +15,7 @@
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 
 import numpy as np
@@ -86,12 +87,35 @@ EXPECTED = {
 # ─────────────────────────────────────────────────────────────
 # 2. 자료 받기
 # ─────────────────────────────────────────────────────────────
+def get_json(url, label, params=None, tries=3):
+    """서버가 느리거나 끊기면 3번까지 다시 시도. 걸린 시간을 기록."""
+    last = None
+    for n in range(1, tries + 1):
+        t0 = time.time()
+        try:
+            r = requests.get(url, params=params, timeout=(10, 40))
+            r.raise_for_status()
+            j = r.json()
+            print(f"   ↳ {label}: {time.time() - t0:.1f}초" + (f" ({n}번째 시도)" if n > 1 else ""))
+            return j
+        except Exception as e:  # 연결 실패, 시간 초과, 이상한 응답
+            last = e
+            print(f"   ↳ {label}: {time.time() - t0:.1f}초 만에 실패 ({n}/{tries}) {type(e).__name__}")
+            if n < tries:
+                time.sleep(3 ** n)
+    msg = str(last).replace(ECOS_KEY, "***") if ECOS_KEY else str(last)   # 로그에 인증키가 찍히지 않게
+    raise RuntimeError(f"{label} 를 {tries}번 시도했지만 실패: {msg[:300]}")
+
+
+_WB_CACHE = {}
+
+
 def ecos(stat, cycle, item):
     if not ECOS_KEY:
         sys.exit("ECOS_KEY 가 없습니다. os.environ['ECOS_KEY'] = '...' 로 넣어 주세요.")
     start, end = ("1950", "2030") if cycle == "A" else ("195001", "203012")
     url = f"https://ecos.bok.or.kr/api/StatisticSearch/{ECOS_KEY}/json/kr/1/5000/{stat}/{cycle}/{start}/{end}/{item}"
-    j = requests.get(url, timeout=60).json()
+    j = get_json(url, f"한국은행 {stat}/{item}")
     if "StatisticSearch" not in j:
         raise RuntimeError(f"ECOS {stat}/{item}: {j}")
     df = pd.DataFrame(j["StatisticSearch"]["row"])
@@ -104,11 +128,15 @@ def ecos(stat, cycle, item):
 
 
 def worldbank(code, country):
-    r = requests.get(f"https://api.worldbank.org/v2/country/{country}/indicator/{code}",
-                     params={"format": "json", "per_page": 200}, timeout=60).json()
+    if (code, country) in _WB_CACHE:
+        return _WB_CACHE[(code, country)]
+    r = get_json(f"https://api.worldbank.org/v2/country/{country}/indicator/{code}", f"세계은행 {country}/{code}",
+                 params={"format": "json", "per_page": 200})
     if not isinstance(r, list) or len(r) < 2 or r[1] is None:
         raise RuntimeError(f"세계은행 {country}/{code}: {r}")
-    return pd.Series({int(d["date"]): d["value"] for d in r[1] if d["value"] is not None}).sort_index()
+    s = pd.Series({int(d["date"]): d["value"] for d in r[1] if d["value"] is not None}).sort_index()
+    _WB_CACHE[(code, country)] = s
+    return s
 
 
 def from_csv(fname, iso3=None, mean=False):
@@ -223,6 +251,7 @@ def main(out_path=None, today=None):
     govs, year_days, month_owner = load_terms(today)
     cache, indicators, problems = {}, {}, []
     for ind in INDICATORS:
+        print(f"· {ind['tab']} · {ind['chip']}")
         try:
             res, latest, series = build_one(ind, year_days, month_owner, cache)
         except Exception as e:  # 한 지표가 실패해도 나머지는 계속
