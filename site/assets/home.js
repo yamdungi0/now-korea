@@ -89,7 +89,7 @@
       const r = await (await fetch('/api/piece?id=' + id)).json();
       view.replaceChildren(...(r.state === 'approved'
         ? [el('b', {}, id + '번 조각 · ' + r.at + ' '), '“' + r.text + '” ', r.reportable ? reportButton(id) : '']
-        : [el('b', {}, id + '번 조각 '), r.state === 'pending' ? '· 확인 중인 바람이에요' : r.state === 'reported' ? '· 신고가 모여 잠시 가려진 바람이에요' : '· 볼 수 없는 조각이에요']));
+        : [el('b', {}, id + '번 조각 '), r.state === 'pending' ? '· 확인 중인 바람이에요' + (r.why === '곧 공개' ? ' (10분 안에 공개돼요)' : r.why ? ' (' + r.why + ')' : '') : r.state === 'reported' ? '· 신고가 모여 잠시 가려진 바람이에요' : '· 볼 수 없는 조각이에요']));
     } catch { view.textContent = '조각을 불러오지 못했어요'; }
   }
 

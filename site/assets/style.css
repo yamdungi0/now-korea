@@ -302,3 +302,6 @@ h1,h2{word-break:keep-all}
 .report{font:inherit;font-size:11px;padding:1px 6px;margin-left:4px;border:1px solid #9A9488;background:transparent;color:inherit;opacity:.75;cursor:pointer;vertical-align:middle}
 .report:disabled{cursor:default}
 .piece-view .report{color:var(--sand);border-color:#6E6A80}
+
+.wish-warn{margin:0;font-size:13px;color:var(--red);font-weight:700}
+.wish-warn a{color:var(--soft);font-weight:400}

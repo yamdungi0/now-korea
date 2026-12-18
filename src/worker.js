@@ -166,6 +166,7 @@ function topWords(texts, limit = 18) {
 // GET /api/pieces — 태극기 채우기에 필요한 것만 (DB 읽기를 적게: 인덱스로 수백 줄 이내)
 //   조각 번호 id 는 칸 (id-1) % 2400 에 들어감. 숨긴 조각의 칸은 비워 둠.
 let MEMO = null;   // 같은 서버 안에서 30초 동안 재사용
+let LAST_SWEEP = 0; // 자동 점검: Cron 외에도 목록을 볼 때 10분에 한 번
 async function listPieces(env) {
   if (MEMO && Date.now() - MEMO.t < CACHE_SECONDS * 1000) return MEMO.data;
   const [last, hidden, approved] = await Promise.all([
@@ -193,7 +194,11 @@ async function onePiece(env, id) {
   const r = await env.DB.prepare('SELECT id, text, status, created_at FROM pieces WHERE id = ?').bind(id).first();
   if (!r || r.status === 'hidden') return json({ id, state: 'none' }, 404);
   if (r.status === 'reported') return json({ id, state: 'reported', at: kstDate(r.created_at) });
-  if (r.status !== 'approved' && r.status !== 'kept') return json({ id, state: 'pending', at: kstDate(r.created_at) });
+  if (r.status !== 'approved' && r.status !== 'kept') {
+    // 확인 중인 까닭 (글 내용은 내보내지 않고 분류만)
+    const v = classify(r.text);
+    return json({ id, state: 'pending', at: kstDate(r.created_at), why: v.hold || (v.reject ? '부적절한 표현' : '곧 공개') });
+  }
   return json({ id, state: 'approved', text: r.text, at: kstDate(r.created_at), reportable: r.status === 'approved' }, 200, { 'cache-control': 'public, max-age=60' });
 }
 
@@ -337,6 +342,10 @@ export default {
       }
       if (url.pathname === '/api/pieces') {
         if (request.method === 'GET') {
+          if (Date.now() - LAST_SWEEP > 10 * 60 * 1000) {
+            LAST_SWEEP = Date.now();
+            ctx.waitUntil(sweep(env).then((n) => { if (n) MEMO = null; }).catch((e) => console.error('점검 실패', e)));
+          }
           return json(await listPieces(env), 200, { 'cache-control': 'public, max-age=' + CACHE_SECONDS });
         }
         if (request.method === 'POST') return await addPiece(request, env);
