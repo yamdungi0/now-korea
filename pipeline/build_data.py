@@ -31,16 +31,21 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #
 #  kor     : 한국 값을 어디서 가져올지
 #            ("ecos", 통계표, 주기 A/M, 항목코드) · ("csv", 파일, 나라코드)
+#            ("wb", 코드) = 세계은행 한국 값 · ("bis", 나라) = BIS 가계부채/GDP (해마다 4분기 값)
 #  oecd    : OECD 비교 방법 (없으면 None)
 #            ("wb", 코드)      = 위 한국 값 − 세계은행 OECD 평균
 #            ("wb_gap", 코드)  = 세계은행 한국 − 세계은행 OECD 평균 (같은 방식끼리)
 #            ("csv_mean", 파일) = 같은 파일의 OECD 38개국 단순평균
+#            ("bis_mean", [나라들]) = BIS 자료가 있는 OECD 나라들의 단순평균 (그해 10개국 이상일 때만)
 #  transform: "pct" 이면 지수를 전년 대비 상승률(%)로 바꿔서 씀 (예: 물가지수)
+#             "diff" 이면 전년 대비 증감(%p)으로 바꿔서 씀 (예: 가계부채/GDP 비율)
 #  method  : "derived" 이면 parts 에 적은 지표들의 값을 더함 (예: 경제고통지수 = 물가 + 실업률)
 #  method  : "annual"(연간값을 재임 일수로 가중) · "monthly_real"(월별 지수 ÷ 물가, 재임 중 연평균 상승률)
 #  lag     : 정책 시차(년). 화면의 '시차 적용'을 켰을 때 쓰는 값
 #  better  : "high"(높을수록 좋음) · "low"(낮을수록 좋음) · "neutral"(좋고 나쁨을 나누지 않음)
 # ─────────────────────────────────────────────────────────────
+BIS_OECD = ['KR', 'US', 'JP', 'DE', 'FR', 'GB', 'IT', 'CA', 'AU', 'ES', 'NL', 'SE', 'CH', 'BE', 'AT', 'DK', 'FI', 'NO', 'IE', 'PT', 'GR', 'NZ', 'MX', 'TR', 'PL', 'CZ', 'HU', 'IL', 'CL', 'CO', 'LU']
+
 INDICATORS = [
     dict(id="gdp", tab="경제", chip="실질 GDP 성장률", unit="%", unitD="%p", method="annual", lag=1, better="high",
          kor=("ecos", "200Y101", "A", "20101"), oecd=("wb", "NY.GDP.MKTP.KD.ZG"),
@@ -54,6 +59,12 @@ INDICATORS = [
     dict(id="mfg", tab="산업", chip="제조업 실질 성장률", unit="%", unitD="%p", method="annual", lag=2, better="high",
          kor=("ecos", "200Y101", "A", "2010103"), oecd=("wb", "NV.IND.MANF.KD.ZG"),
          src="한국은행 ECOS 200Y101 국내총생산 중 제조업(실질성장률)", srcD="세계은행 WDI NV.IND.MANF.KD.ZG (OECD members, 1998년부터)"),
+    dict(id="hhdebt", tab="경제", chip="가계부채/GDP", unit="%p", unitD="%p", method="annual", lag=1, better="low",
+         kor=("bis", "KR"), transform="diff", oecd=("bis_mean", BIS_OECD),
+         src="국제결제은행(BIS) 가계부채/GDP(연말 기준) 1962~", srcD="BIS 자료가 있는 OECD 30개국 안팎의 단순평균"),
+    dict(id="rnd", tab="산업", chip="GDP 대비 R&D 투자 비중", unit="%", unitD="%p", method="annual", lag=2, better="high",
+         kor=("wb", "GB.XPD.RSDV.GD.ZS"), oecd=("wb", "GB.XPD.RSDV.GD.ZS"),
+         src="세계은행 WDI GB.XPD.RSDV.GD.ZS (UNESCO 통계, 1996~)", srcD="세계은행 WDI 같은 지표 (OECD members)"),
     dict(id="inv", tab="산업", chip="설비투자 증가율", unit="%", unitD="%p", method="annual", lag=2, better="high",
          kor=("ecos", "200Y101", "A", "30103"), oecd=None,
          src="한국은행 ECOS 200Y101 설비투자(실질증감률)", srcD=""),
@@ -82,6 +93,8 @@ INDICATORS = [
          srcD="세계은행 물가 상승률 차이 + 실업률 차이"),
 ]
 
+# BIS 가계부채 자료가 있는 OECD 나라 (2026-12 확인)
+
 # 이전에 화면에 올린 값. 새로 계산한 값이 크게 다르면 알려 줍니다(통계 개정이면 정상).
 EXPECTED = {
     ("gdp", "노무현"): 4.72, ("gdp", "박정희"): 10.76, ("mfg", "박정희"): 18.57,
@@ -93,15 +106,15 @@ EXPECTED = {
 # ─────────────────────────────────────────────────────────────
 # 2. 자료 받기
 # ─────────────────────────────────────────────────────────────
-def get_json(url, label, params=None, tries=3):
-    """서버가 느리거나 끊기면 3번까지 다시 시도. 걸린 시간을 기록."""
+def get_json(url, label, params=None, tries=3, text=False):
+    """서버가 느리거나 끊기면 3번까지 다시 시도. 걸린 시간을 기록. text=True 면 글자 그대로 돌려줌."""
     last = None
     for n in range(1, tries + 1):
         t0 = time.time()
         try:
             r = requests.get(url, params=params, timeout=(10, 40))
             r.raise_for_status()
-            j = r.json()
+            j = r.text if text else r.json()
             print(f"   ↳ {label}: {time.time() - t0:.1f}초" + (f" ({n}번째 시도)" if n > 1 else ""))
             return j
         except Exception as e:  # 연결 실패, 시간 초과, 이상한 응답
@@ -146,6 +159,31 @@ def worldbank(code, country):
     return s
 
 
+_BIS_CACHE = {}
+
+
+def bis(country):
+    """BIS 가계부채/GDP(%) 분기 자료 → 해마다 4분기 값"""
+    if country in _BIS_CACHE:
+        return _BIS_CACHE[country]
+    t = get_json(f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_TC/2.0/Q.{country}.H.A.M.770.A",
+                 f"BIS {country}", params={"format": "csv"}, text=True)
+    import io
+    df = pd.read_csv(io.StringIO(t)).dropna(subset=["OBS_VALUE"])
+    q4 = df[df["TIME_PERIOD"].astype(str).str.endswith("Q4")]
+    s = pd.Series(pd.to_numeric(q4["OBS_VALUE"]).values, index=q4["TIME_PERIOD"].str[:4].astype(int)).sort_index()
+    _BIS_CACHE[country] = s
+    return s
+
+
+def apply_transform(ind, s):
+    if ind.get("transform") == "pct":          # 지수 → 전년 대비 상승률(%)
+        return (s.pct_change() * 100).dropna().round(2)
+    if ind.get("transform") == "diff":         # 비율 → 전년 대비 증감(%p)
+        return s.diff().dropna().round(2)
+    return s
+
+
 def from_csv(fname, iso3=None, mean=False):
     df = pd.read_csv(os.path.join(HERE, fname))
     piv = df.pivot_table(index="year", columns="ISO3", values="score")
@@ -154,10 +192,15 @@ def from_csv(fname, iso3=None, mean=False):
 
 def load_korea(ind):
     k = ind["kor"]
-    s = ecos(k[1], k[2], k[3]) if k[0] == "ecos" else from_csv(k[1], iso3=k[2])
-    if ind.get("transform") == "pct":          # 지수 → 전년 대비 상승률(%)
-        s = (s.pct_change() * 100).dropna().round(2)
-    return s
+    if k[0] == "ecos":
+        s = ecos(k[1], k[2], k[3])
+    elif k[0] == "wb":
+        s = worldbank(k[1], "KOR")
+    elif k[0] == "bis":
+        s = bis(k[1])
+    else:
+        s = from_csv(k[1], iso3=k[2])
+    return apply_transform(ind, s)
 
 
 def load_gap(ind, kor):
@@ -168,6 +211,16 @@ def load_gap(ind, kor):
         return (kor - worldbank(o[1], "OED")).dropna()
     if o[0] == "wb_gap":
         return (worldbank(o[1], "KOR") - worldbank(o[1], "OED")).dropna()
+    if o[0] == "bis_mean":
+        cols = {}
+        for c in o[1]:
+            try:
+                cols[c] = apply_transform(ind, bis(c))
+            except Exception as e:   # 한두 나라가 실패해도 평균은 계속
+                print(f"   ↳ BIS {c} 건너뜀: {type(e).__name__}")
+        panel = pd.DataFrame(cols)
+        avg = panel.mean(axis=1)[panel.notna().sum(axis=1) >= 10]
+        return (kor - avg).dropna().round(2)
     if o[0] == "csv_mean":
         return (kor - from_csv(o[1], mean=True)).dropna()
     raise ValueError(o)
