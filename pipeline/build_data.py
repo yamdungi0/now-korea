@@ -203,22 +203,39 @@ _KOSIS_CACHE = {}
 
 
 def kosis(org, tbl, itm, obj1):
-    """KOSIS 연간 자료 → {분류코드: 연도별 값}. obj1 = "ALL" 이면 모든 분류"""
+    """KOSIS 연간 자료 → {분류코드: 연도별 값}. obj1 = "ALL" 이면 모든 분류.
+    분류 단계가 둘 이상인 표는 2단계부터 '계/전체' 줄만 씀."""
     key = (org, tbl, itm, obj1)
     if key in _KOSIS_CACHE:
         return _KOSIS_CACHE[key]
     if not KOSIS_KEY:
         raise RuntimeError("KOSIS_KEY 가 없습니다 (깃허브 Secrets 에 넣어 주세요)")
     import re
-    t = get_json("https://kosis.kr/openapi/Param/statisticsParameterData.do", f"통계청 {tbl}",
-                 params={"method": "getList", "apiKey": KOSIS_KEY, "orgId": org, "tblId": tbl, "itmId": itm,
-                         "objL1": obj1, "format": "json", "jsonVD": "Y", "prdSe": "Y",
-                         "startPrdDe": "1960", "endPrdDe": "2035"}, text=True)
-    t = re.sub(r'([{,])\s*([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', t)   # 따옴표 없는 키 고치기
-    rows = json.loads(t)
+    rows = None
+    for extra in range(0, 4):          # 분류 단계가 몇 개인지 모르므로 하나씩 늘려 가며 시도
+        params = {"method": "getList", "apiKey": KOSIS_KEY, "orgId": org, "tblId": tbl, "itmId": itm,
+                  "objL1": obj1, "format": "json", "jsonVD": "Y", "prdSe": "Y",
+                  "startPrdDe": "1960", "endPrdDe": "2035"}
+        for n in range(2, 2 + extra):
+            params[f"objL{n}"] = "ALL"
+        t = get_json("https://kosis.kr/openapi/Param/statisticsParameterData.do", f"통계청 {tbl}",
+                     params=params, text=True)
+        t = re.sub(r'([{,])\s*([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', t)   # 따옴표 없는 키 고치기
+        rows = json.loads(t)
+        if isinstance(rows, dict) and "objL" in str(rows.get("errMsg", "")):
+            continue                   # 분류 단계가 더 있음 → 하나 더 붙여서 다시
+        break
     if isinstance(rows, dict):
         raise RuntimeError(f"KOSIS {tbl}: {rows}")
     df = pd.DataFrame(rows)
+    TOTAL = {"계", "전체", "합계", "총계", "소계", "전국", "Total", "TOTAL", "전 연령", "전연령", "전체 인구", "전체인구", "Total population", "전체가구", "전체 가구"}
+    for n in range(2, 9):              # 2단계 이후 분류는 '계' 줄만 남김
+        c, nm = f"C{n}", f"C{n}_NM"
+        if c in df.columns and df[c].nunique() > 1:
+            keep = df[nm].astype(str).str.strip().isin(TOTAL)
+            if not keep.any():
+                raise RuntimeError(f"KOSIS {tbl} {n}단계 분류에서 '계'를 못 찾음: {sorted(df[nm].astype(str).unique())[:12]}")
+            df = df[keep]
     df["v"] = pd.to_numeric(df["DT"], errors="coerce")
     df["y"] = df["PRD_DE"].astype(str).str[:4].astype(int)
     out = {c: g.dropna(subset=["v"]).groupby("y")["v"].last().sort_index() for c, g in df.groupby("C1")}
