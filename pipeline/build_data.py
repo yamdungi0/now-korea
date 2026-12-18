@@ -22,6 +22,11 @@ import numpy as np
 import pandas as pd
 import requests
 
+try:   # 깃허브 기록에서 출력 순서가 뒤섞이지 않게 한 줄씩 바로 내보냄
+    sys.stdout.reconfigure(line_buffering=True)
+except Exception:
+    pass
+
 HERE = os.path.dirname(os.path.abspath(__file__)) if "__file__" in globals() else os.getcwd()
 ECOS_KEY = os.environ.get("ECOS_KEY", "")
 KOSIS_KEY = os.environ.get("KOSIS_KEY", "")
@@ -228,7 +233,7 @@ def kosis(org, tbl, itm, obj1):
     if isinstance(rows, dict):
         raise RuntimeError(f"KOSIS {tbl}: {rows}")
     df = pd.DataFrame(rows)
-    TOTAL = {"계", "전체", "합계", "총계", "소계", "전국", "Total", "TOTAL", "전 연령", "전연령", "전체 인구", "전체인구", "Total population", "전체가구", "전체 가구"}
+    TOTAL = {"계", "전체", "합계", "총계", "소계", "전국", "Total", "TOTAL", "전 연령", "전연령", "전체 인구", "전체인구", "Total population", "전체가구", "전체 가구", "총인구", "총 인구", "전체 연령"}
     for n in range(2, 9):              # 2단계 이후 분류는 '계' 줄만 남김
         c, nm = f"C{n}", f"C{n}_NM"
         if c in df.columns and df[c].nunique() > 1:
