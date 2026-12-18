@@ -305,3 +305,25 @@ h1,h2{word-break:keep-all}
 
 .wish-warn{margin:0;font-size:13px;color:var(--red);font-weight:700}
 .wish-warn a{color:var(--soft);font-weight:400}
+
+/* 메뉴·기준 버튼: 넓은 화면은 긴 이름, 좁은 화면은 짧은 이름 */
+.nav .ns,.tab .ts{display:none}
+.caselog[hidden],.dex[hidden]{display:none}
+@media (max-width:640px){
+  .nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%;overflow:visible;padding-bottom:0}
+  .nav a{padding:9px 2px;text-align:center;font-size:13px;white-space:nowrap;box-shadow:none}
+  .nav a[aria-current=page]{box-shadow:2px 2px 0 var(--ink)}
+  .nav a.soon{border-style:dashed}
+  .nav .nl{display:none}
+  .nav .ns{display:inline}
+  .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:4px solid var(--ink)}
+  .tab{flex-direction:column;justify-content:center;gap:6px;padding:10px 2px;min-height:0;font-size:12.5px;border-bottom:0;border-right:3px solid var(--ink)}
+  .tab:last-child{border-right:0}
+  .tab .tl{display:none}
+  .tab .ts{display:inline}
+}
+/* 좁은 화면: 지표 칩은 잘리지 않게 여러 줄로 */
+@media (max-width:640px){
+  .panel-body .row{flex-wrap:wrap;overflow:visible;gap:6px}
+  .panel-body .row .chip,.panel-body .row .btn{padding:7px 10px;font-size:13px;white-space:nowrap}
+}

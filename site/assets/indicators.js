@@ -149,12 +149,15 @@
   }
 
   function drawTabs() {
+    // 사건 기록부·괴물 도감은 '부패'를 골랐을 때만 (한 번에 한 기준만 보이게)
+    for (const sec of document.querySelectorAll('.caselog, .dex')) sec.hidden = TABS[state.tab] !== '부패';
     document.getElementById('tabs').replaceChildren(...TABS.map((label, i) => {
       const on = state.tab === i, outline = on ? '#F7F3E8' : '#1B1B2F';
       const ico = el('span', { class: 'ico', 'aria-hidden': 'true' },
         ICONS[i].join('').split('').map((ch) => el('span', { style: 'background:' + (ch === '.' ? 'transparent' : ch === 'O' ? outline : PAL[ch]) })));
       return el('button', { type: 'button', class: 'tab', role: 'tab', 'aria-selected': String(on),
-        onclick: () => { state.tab = i; state.chip = 0; render(true); } }, ico, label);
+        onclick: () => { state.tab = i; state.chip = 0; render(true); } }, ico,
+        el('span', { class: 'tl' }, label), el('span', { class: 'ts', 'aria-hidden': 'true' }, label.split('·')[0]));
     }));
   }
 
