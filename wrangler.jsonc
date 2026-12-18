@@ -8,6 +8,14 @@
     "directory": "./site",
     "binding": "ASSETS"
   },
+  // 조각보 데이터베이스 (Cloudflare D1). ID는 비밀값이 아님
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "now-korea-db",
+      "database_id": "c5a2a2eb-1b7a-4552-af9e-454946760808"
+    }
+  ],
   "vars": {
     // Turnstile 공개 키 (공개돼도 괜찮은 값). 비어 있으면 조각보는 '준비 중'으로 보임
     "TURNSTILE_SITEKEY": ""
