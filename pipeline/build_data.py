@@ -40,12 +40,14 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #            ("kosis", 기관, 통계표, 항목, 분류) = 통계청 KOSIS 연간 값
 #            ("manual", 이름) = manual_series.csv 에 공식 발표 숫자를 손으로 모은 값 (행마다 출처)
 #            ("wb", 코드) = 세계은행 한국 값 · ("bis", 나라) = BIS 가계부채/GDP (해마다 4분기 값)
+#            ("owid", 차트이름, 나라) = Our World in Data 차트 자료 (예: V-Dem 지수)
 #  oecd    : OECD 비교 방법 (없으면 None)
 #            ("wb", 코드)      = 위 한국 값 − 세계은행 OECD 평균
 #            ("wb_gap", 코드)  = 세계은행 한국 − 세계은행 OECD 평균 (같은 방식끼리)
 #            ("csv_mean", 파일) = 같은 파일의 OECD 38개국 단순평균
 #            ("kosis_mean", [나라 코드들]) = 같은 KOSIS 표의 OECD 나라 단순평균 (그해 10개국 이상)
 #            ("bis_mean", [나라들]) = BIS 자료가 있는 OECD 나라들의 단순평균 (그해 10개국 이상일 때만)
+#            ("owid_mean", 차트이름) = 같은 OWID 차트의 OECD 38개국 단순평균
 #  transform: "pct" 이면 지수를 전년 대비 상승률(%)로 바꿔서 씀 (예: 물가지수)
 #             "x100" 이면 0~1 값을 0~100 으로 (예: 지니계수 0.33 → 33)
 #             "real_pct" 이면 명목 금액을 소비자물가로 나눈 뒤 전년 대비 상승률(%)로 (예: 실질임금)
@@ -61,6 +63,10 @@ BIS_OECD = ['KR', 'US', 'JP', 'DE', 'FR', 'GB', 'IT', 'CA', 'AU', 'ES', 'NL', 'S
 # OECD 38개국의 KOSIS 국제통계 나라 코드 (ISO 숫자 앞에 A)
 OECD_ISO = ["A" + c for c in "036 040 056 124 152 170 188 203 208 233 246 250 276 300 348 352 372 376 380 392 410 428 "
             "440 442 484 528 554 578 616 620 703 705 724 752 756 792 826 840".split()]
+
+# OECD 38개국 ISO3 코드 (OWID 자료 평균용)
+OECD_ISO3 = ("AUS AUT BEL CAN CHE CHL COL CRI CZE DEU DNK ESP EST FIN FRA GBR GRC HUN IRL ISL ISR ITA JPN KOR "
+             "LTU LUX LVA MEX NLD NOR NZL POL PRT SVK SVN SWE TUR USA").split()
 
 INDICATORS = [
     dict(id="gdp", tab="경제", chip="실질 GDP 성장률", unit="%", unitD="%p", method="annual", lag=1, better="high",
@@ -132,6 +138,11 @@ INDICATORS = [
     dict(id="cpi_ti", tab="부패", chip="부패인식지수(CPI)", unit="점", unitD="점", method="annual", lag=1, better="high",
          kor=("csv", "ti_cpi_2012_2025.csv", "KOR"), oecd=("csv_mean", "ti_cpi_2012_2025.csv"),
          src="국제투명성기구 부패인식지수(CPI) 2012~2025", srcD="같은 자료의 OECD 38개국 단순평균"),
+    # 부패 괴물의 기본 단계에 쓰는 지표 (높을수록 부패)
+    dict(id="vdem_exec", tab="부패", chip="행정부 부패 지수(V-Dem)", unit="점", unitD="점", method="annual", lag=1, better="low",
+         kor=("owid", "executive-corruption-index", "KOR"), transform="x100", oecd=("owid_mean", "executive-corruption-index"),
+         src="V-Dem 행정부 부패 지수(v2x_execorr, 0~1을 ×100) · Our World in Data 가공본",
+         srcD="같은 자료의 OECD 38개국 단순평균"),
     # 다른 지표를 더해서 만드는 지표는 맨 뒤에 (재료 지표가 먼저 계산돼야 함)
     dict(id="misery", tab="경제", chip="경제고통지수", unit="", unitD="", method="derived", parts=["infl", "unemp"],
          lag=1, better="low", oecd=None,
@@ -146,19 +157,20 @@ EXPECTED = {
     ("gdp", "노무현"): 4.72, ("gdp", "박정희"): 10.76, ("mfg", "박정희"): 18.57,
     ("house_sale", "문재인"): 3.68, ("house_rent", "김대중"): 4.68,
     ("emp", "문재인"): 60.69, ("unemp", "문재인"): 3.74, ("cpi_ti", "문재인"): 59.24,
+    ("vdem_exec", "노무현"): 9.1, ("vdem_exec", "박근혜"): 35.0, ("vdem_exec", "전두환"): 66.6,
 }
 
 
 # ─────────────────────────────────────────────────────────────
 # 2. 자료 받기
 # ─────────────────────────────────────────────────────────────
-def get_json(url, label, params=None, tries=3, text=False):
+def get_json(url, label, params=None, tries=3, text=False, headers=None):
     """서버가 느리거나 끊기면 3번까지 다시 시도. 걸린 시간을 기록. text=True 면 글자 그대로 돌려줌."""
     last = None
     for n in range(1, tries + 1):
         t0 = time.time()
         try:
-            r = requests.get(url, params=params, timeout=(10, 60))
+            r = requests.get(url, params=params, timeout=(10, 60), headers=headers)
             r.raise_for_status()
             j = r.text if text else r.json()
             print(f"   ↳ {label}: {time.time() - t0:.1f}초" + (f" ({n}번째 시도)" if n > 1 else ""))
@@ -223,6 +235,27 @@ def bis(country):
     s = pd.Series(pd.to_numeric(q4["OBS_VALUE"]).values, index=q4["TIME_PERIOD"].str[:4].astype(int)).sort_index()
     _BIS_CACHE[country] = s
     return s
+
+
+_OWID_CACHE = {}
+
+
+def owid(slug):
+    """Our World in Data 차트 전체 자료 → 표 (행: 연도, 열: ISO3 나라 코드)"""
+    if slug in _OWID_CACHE:
+        return _OWID_CACHE[slug]
+    import io
+    t = get_json(f"https://ourworldindata.org/grapher/{slug}.csv", f"OWID {slug}",
+                 params={"v": 1, "csvType": "full", "useColumnShortNames": "true"}, text=True,
+                 headers={"User-Agent": "Our World In Data data fetch/now-korea (github.com/yamdungi0/now-korea)"})
+    df = pd.read_csv(io.StringIO(t))
+    df.columns = [c.lower() for c in df.columns]
+    val = [c for c in df.columns if c not in ("entity", "code", "year", "owid_region")][0]
+    df = df.dropna(subset=["code", val])
+    piv = df.pivot_table(index="year", columns="code", values=val)
+    piv.index = piv.index.astype(int)
+    _OWID_CACHE[slug] = piv
+    return piv
 
 
 _KOSIS_CACHE = {}
@@ -327,6 +360,8 @@ def load_korea(ind):
         s = bis(k[1])
     elif k[0] == "manual":
         s = manual(k[1])
+    elif k[0] == "owid":
+        s = owid(k[1])[k[2]].dropna()
     elif k[0] == "kosis":
         tbl = kosis(k[1], k[2], k[3], "ALL" if (ind.get("oecd") or ("",))[0] == "kosis_mean" else k[4])
         if k[4] not in tbl:
@@ -360,6 +395,10 @@ def load_gap(ind, kor):
                 print(f"   ↳ BIS {c} 건너뜀: {type(e).__name__}")
         panel = pd.DataFrame(cols)
         avg = panel.mean(axis=1)[panel.notna().sum(axis=1) >= 10]
+        return (kor - avg).dropna().round(2)
+    if o[0] == "owid_mean":
+        panel = owid(o[1])[[c for c in OECD_ISO3 if c in owid(o[1]).columns]]
+        avg = apply_transform(ind, panel.mean(axis=1)[panel.notna().sum(axis=1) >= 10])
         return (kor - avg).dropna().round(2)
     if o[0] == "csv_mean":
         return (kor - from_csv(o[1], mean=True)).dropna()
