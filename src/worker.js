@@ -190,8 +190,10 @@ export default {
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);   // 화면 파일
 
     // 데이터베이스·사람 확인 설정이 아직 없으면 '준비 중'
-    if (!env.DB || !env.TURNSTILE_SITEKEY || !env.TURNSTILE_SECRET || !env.HASH_SALT) {
-      return json({ error: '조각보는 준비 중이에요.', ready: false }, 503);
+    // 빠진 설정은 '이름'만 알려 줌 (값은 절대 내보내지 않음)
+    const missing = ['DB', 'TURNSTILE_SITEKEY', 'TURNSTILE_SECRET', 'HASH_SALT'].filter((k) => !env[k]);
+    if (missing.length) {
+      return json({ error: '조각보는 준비 중이에요.', ready: false, missing }, 503);
     }
 
     try {
