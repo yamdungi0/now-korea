@@ -32,100 +32,100 @@
   const TEXT = {
     gdp: {
       badge: { g0: '정부별 연평균 실질 GDP 성장률', g1: '시차 1년 · 다음 해 성장률로 계산', d0: 'OECD 평균보다 몇 %p 더(+) 또는 덜(−) 성장했나', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: '경제가 커질수록 성장률은 자연히 낮아집니다. 시기가 먼 정부끼리 숫자만 비교하지 말고, OECD 평균과의 차이도 함께 보세요.',
-      noteD: 'OECD 평균은 세계은행의 현재 회원국 기준이라 1996년 가입 전 한국도 들어 있습니다. OECD 자료는 1961년부터입니다.' },
+      note: ["경제가 커질수록 성장률은 자연히 낮아짐", "먼 시기 정부끼리는 숫자만 보지 말고 OECD 차이도 함께 보기"],
+      noteD: ["OECD 평균 = 세계은행의 현재 회원국 기준 (1996년 가입 전 한국도 포함)", "OECD 자료는 1961년부터"] },
     gni: {
       badge: { g0: '정부별 연평균 실질 GNI(국민총소득) 성장률', g1: '시차 1년 · 다음 해 성장률로 계산', d0: 'OECD 평균보다 몇 %p 더(+) 또는 덜(−) 늘었나', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: 'GNI는 국민이 국내외에서 번 소득입니다. GDP(나라 안에서 만든 것)와 달리 수출입 가격 변화(교역조건)와 해외에서 번 돈이 반영되어, 국민이 실제로 쓸 수 있는 소득에 더 가깝습니다.',
-      noteD: 'OECD 평균은 세계은행의 현재 회원국 기준입니다.' },
+      note: ["GNI = 국민이 국내외에서 번 소득", "GDP(나라 안에서 만든 것)와 달리 수출입 가격 변화(교역조건)·해외 소득이 반영됨", "국민이 실제로 쓸 수 있는 소득에 더 가까움"],
+      noteD: ["OECD 평균 = 세계은행의 현재 회원국 기준"] },
     infl: {
       badge: { g0: '정부별 연평균 소비자물가 상승률 (낮을수록 안정)', g1: '시차 1년 · 다음 해 물가로 계산', d0: 'OECD 평균보다 물가가 몇 %p 덜(−) 또는 더(+) 올랐나', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: '물가는 너무 오르면 살림이 빠듯해지고, 너무 내려도 경기가 식었다는 신호입니다. 한국은행의 물가안정목표는 2%입니다. 1970년대 석유파동처럼 바깥 충격의 영향도 큽니다.',
-      noteD: '물가 차이는 −가 좋은 쪽입니다(OECD보다 덜 오름). 세계은행 OECD 평균은 물가가 크게 오른 일부 회원국 때문에 높게 나오는 해가 있습니다.' },
+      note: ["너무 오르면 살림이 빠듯해지고, 너무 내려도 경기가 식었다는 신호", "한국은행 물가안정목표 = 2%", "1970년대 석유파동 같은 바깥 충격의 영향이 큼"],
+      noteD: ["−가 좋은 쪽 (OECD보다 덜 오름)", "일부 회원국의 큰 물가 상승 때문에 OECD 평균이 높게 나오는 해가 있음"] },
     inv: {
       badge: { g0: '정부별 연평균 설비투자 증가율 (물가를 뺀 값)', g1: '시차 2년 · 투자 정책은 효과가 늦게 나타나 2년 뒤 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '설비투자는 기업이 기계·장비를 사들인 금액으로, 앞으로의 생산 능력을 보여 줍니다. 반도체 같은 몇몇 업종의 경기에 따라 해마다 크게 오르내립니다.',
-      noteD: '세계은행에는 설비투자만 따로 모은 OECD 자료가 없어 비교하지 않습니다.' },
+      note: ["기업이 기계·장비를 사들인 금액 → 앞으로의 생산 능력", "반도체 같은 몇몇 업종 경기에 따라 해마다 크게 오르내림"],
+      noteD: ["세계은행에 설비투자만 모은 OECD 자료가 없어 비교하지 않음"] },
     export: {
       badge: { g0: '정부별 연평균 실질 수출 증가율 (재화·서비스)', g1: '시차 2년 · 2년 뒤 값으로 계산', d0: 'OECD 평균보다 몇 %p 더(+) 또는 덜(−) 늘었나', d1: 'OECD 평균과의 차이 · 시차 2년' },
-      note: '물가 변화를 뺀 수출 물량의 증가율입니다. 세계 경기와 환율의 영향을 크게 받습니다.',
-      noteD: 'OECD 평균은 세계은행의 현재 회원국 기준입니다.' },
+      note: ["물가 변화를 뺀 수출 물량의 증가율", "세계 경기·환율의 영향이 큼"],
+      noteD: ["OECD 평균 = 세계은행의 현재 회원국 기준"] },
     mfg: {
       badge: { g0: '정부별 연평균 제조업 실질 성장률', g1: '시차 2년 · 산업 정책은 효과가 늦게 나타나 2년 뒤 값으로 계산', d0: 'OECD 제조업 평균보다 몇 %p 더(+) 또는 덜(−) · 1998년~', d1: 'OECD 제조업 평균과의 차이 · 시차 2년 · 1998년~' },
-      note: '제조업 성장률은 경제 전체보다 크게 오르내립니다. 산업 구조가 서비스업 중심으로 바뀌면서 낮아지는 흐름도 함께 보세요.',
-      noteD: '세계은행의 OECD 제조업 성장률은 1998년부터만 있어 그 이전 정부는 비교할 수 없습니다.' },
+      note: ["경제 전체보다 크게 오르내림", "산업이 서비스업 중심으로 바뀌며 낮아지는 흐름도 함께 보기"],
+      noteD: ["세계은행의 OECD 제조업 성장률은 1998년부터 → 그 전 정부는 비교할 수 없음"] },
     house_sale: {
       badge: { g0: '재임 중 연평균 실질 집값 상승률 · 물가를 뺀 값', g1: '시차 1년 · 1년 뒤 집값 변화로 계산', d0: 'OECD 비교 자료 준비 중', d1: 'OECD 비교 자료 준비 중' },
-      note: '집값이 오르면 집이 없는 사람에게는 집 사기가 어려워지고, 집이 있는 사람에게는 자산이 늘어납니다. 그래서 좋고 나쁨을 색으로 나누지 않았습니다. 전국 모든 주택 평균이라 서울 아파트보다 낮게 나옵니다.',
-      noteD: '나라별 집값 지수는 OECD 자료로 따로 받아야 해서 아직 연결하지 않았습니다.' },
+      note: ["집이 없는 사람에겐 집 사기가 어려워지고, 있는 사람에겐 자산이 늘어남 → 좋고 나쁨을 색으로 나누지 않음", "전국 모든 주택 평균이라 서울 아파트보다 낮게 나옴"],
+      noteD: ["나라별 집값 지수는 OECD 자료를 따로 받아야 해서 아직 연결 전"] },
     house_rent: {
       badge: { g0: '재임 중 연평균 실질 전세가 상승률 · 물가를 뺀 값', g1: '시차 1년 · 1년 뒤 전세가 변화로 계산', d0: 'OECD 비교 자료 준비 중', d1: 'OECD 비교 자료 준비 중' },
-      note: '전세가가 오르면 세입자의 부담이 커집니다. 다만 전세가 줄고 월세가 늘어나는 흐름은 이 지수에 담기지 않습니다.',
-      noteD: '전세는 한국에만 있는 제도라 OECD와 직접 비교할 수 없습니다.' },
+      note: ["오르면 세입자 부담이 커짐", "전세가 줄고 월세가 느는 흐름은 이 지수에 담기지 않음"],
+      noteD: ["전세는 한국에만 있는 제도라 OECD와 직접 비교할 수 없음"] },
     emp: {
       badge: { g0: '정부별 평균 고용률(15세 이상)', g1: '시차 1년 · 다음 해 고용률로 계산', d0: 'OECD 평균보다 고용률이 몇 %p 높은가(+) 낮은가(−)', d1: 'OECD 평균과의 고용률 차이 · 시차 1년' },
-      note: '고용률은 높을수록 좋습니다. 다만 고령화·여성 경제활동 같은 인구 변화로도 오르내립니다. 같은 기준의 국내 자료가 2000년부터라, 그 전 정부는 OECD 차이(1991년~)로만 볼 수 있습니다.',
-      noteD: 'OECD와 비교할 때는 한국 값도 세계은행(ILO 추정) 값을 써서, 같은 방식으로 만든 숫자끼리 뺐습니다.' },
+      note: ["높을수록 좋음", "고령화·여성 경제활동 같은 인구 변화로도 오르내림", "같은 기준의 국내 자료가 2000년부터 → 그 전 정부는 OECD 차이(1991년~)로만 볼 수 있음"],
+      noteD: ["한국 값도 세계은행(ILO 추정) 값을 써서 같은 방식의 숫자끼리 비교"] },
     unemp: {
       badge: { g0: '정부별 평균 실업률 (낮을수록 좋음)', g1: '시차 1년 · 다음 해 실업률로 계산', d0: 'OECD 평균보다 실업률이 몇 %p 낮은가(−) 높은가(+)', d1: 'OECD 평균과의 실업률 차이 · 시차 1년' },
-      note: '실업률은 낮을수록 좋습니다. 1999년 6월에 실업자 기준이 "1주 구직"에서 "4주 구직"으로 바뀌어, 그 전 값은 같은 잣대가 아니라 비워 두었습니다. 구직을 포기한 사람은 빠져 있어 확장실업률과 함께 봐야 합니다.',
-      noteD: '실업률 차이는 −가 좋은 쪽입니다(OECD보다 실업이 적음). 그래서 이 그래프에서는 파란 막대가 점선 아래에 있습니다.' },
+      note: ["낮을수록 좋음", "1999년 6월 실업자 기준 변경 (\"1주 구직\" → \"4주 구직\") → 그 전 값은 같은 잣대가 아니라 비워 둠", "구직을 포기한 사람은 빠져 있음 → 확장실업률과 함께 보기"],
+      noteD: ["−가 좋은 쪽 (OECD보다 실업이 적음)", "그래서 이 그래프에서는 파란 막대가 0보다 작은 쪽에 있음"] },
     misery: {
       badge: { g0: '정부별 평균 경제고통지수 = 물가 상승률 + 실업률 (낮을수록 좋음)', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 평균보다 몇 낮은가(−) 높은가(+)', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: '살림이 얼마나 팍팍한지 한 숫자로 보려고 물가 상승률과 실업률을 더한 값입니다(미국 경제학자 아서 오쿤이 처음 썼습니다). 실업률 자료가 1999년 6월 기준 변경 뒤부터 같은 잣대라, 2000년부터 계산합니다. 두 지표를 똑같은 무게로 더한 단순한 지표라는 점도 함께 봐 주세요.',
-      noteD: '물가 차이와 실업률 차이를 더한 값입니다. −가 좋은 쪽입니다(OECD보다 덜 고통스러움).' },
+      note: ["경제고통지수 = 물가 상승률 + 실업률 (미국 경제학자 아서 오쿤이 처음 씀)", "실업률이 1999년 6월 기준 변경 뒤부터 같은 잣대 → 2000년부터 계산", "두 지표를 같은 무게로 더한 단순한 지표"],
+      noteD: ["물가 차이 + 실업률 차이", "−가 좋은 쪽 (OECD보다 덜 고통스러움)"] },
     hhdebt: {
       badge: { g0: '정부별로 GDP 대비 가계부채 비율이 한 해 평균 몇 %p 늘었나(+) 줄었나(−)', g1: '시차 1년 · 다음 해 증감으로 계산', d0: 'OECD 평균보다 빚 비율이 몇 %p 더(+) 또는 덜(−) 늘었나', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: '빚의 크기가 아니라 재임 중 늘어난 속도를 봅니다. 비율 자체는 시간이 갈수록 쌓이기 때문에, 그대로 비교하면 뒤 정부일수록 불리합니다. 빚이 빨리 늘면 집값·금리 충격에 약해진다는 것이 국제결제은행(BIS)·국제통화기금(IMF) 연구의 일반적 견해라 줄어드는 쪽(−)을 좋은 쪽으로 칠했습니다. 금리, 집값, 대출 규제가 함께 영향을 줍니다.',
-      noteD: 'BIS 자료가 있는 OECD 나라(30개국 안팎, 해마다 다름)의 평균 증감과 비교합니다. 10개국 미만인 해는 비교하지 않습니다.' },
+      note: ["빚의 크기가 아니라 재임 중 늘어난 속도를 봄", "비율은 시간이 갈수록 쌓여서, 그대로 비교하면 뒤 정부일수록 불리", "빚이 빨리 늘면 집값·금리 충격에 약해진다는 게 국제결제은행(BIS)·국제통화기금(IMF) 연구의 일반적 견해 → 줄어드는 쪽(−)을 좋은 쪽으로 칠함", "금리·집값·대출 규제가 함께 영향을 줌"],
+      noteD: ["BIS 자료가 있는 OECD 나라(해마다 30개국 안팎)의 평균 증감과 비교", "10개국 미만인 해는 비교하지 않음"] },
     rnd: {
       badge: { g0: '정부별 평균 GDP 대비 연구개발(R&D) 투자 비중', g1: '시차 2년 · 투자 정책은 효과가 늦게 나타나 2년 뒤 값으로 계산', d0: 'OECD 평균보다 몇 %p 높은가(+) 낮은가(−)', d1: 'OECD 평균과의 차이 · 시차 2년' },
-      note: '정부와 기업이 연구개발에 쓴 돈을 합친 값입니다. 대부분 기업 투자라 정부 정책만의 결과는 아닙니다. 비중은 꾸준히 올라온 지표라 뒤 정부일수록 높게 나오기 쉽습니다. 세계은행 자료가 1996년부터라 그 전 정부는 비어 있습니다.',
-      noteD: 'OECD 평균은 세계은행의 현재 회원국 기준입니다.' },
+      note: ["정부와 기업이 연구개발에 쓴 돈의 합계", "대부분 기업 투자라 정부 정책만의 결과는 아님", "꾸준히 올라온 지표라 뒤 정부일수록 높게 나오기 쉬움", "세계은행 자료가 1996년부터 → 그 전 정부는 비어 있음"],
+      noteD: ["OECD 평균 = 세계은행의 현재 회원국 기준"] },
     gini: {
       badge: { g0: '정부별 평균 지니계수 ×100 · 0이면 완전 평등, 100이면 한 사람이 다 가짐 (낮을수록 고르게 나눔)', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 평균보다 몇 낮은가(−) 높은가(+)', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: '세금을 내고 정부 지원을 받은 뒤의 소득(가처분소득)으로 잰 불평등입니다. OECD가 나라마다 같은 방식으로 모은 자료라 다른 나라와 비교할 수 있습니다. 한국은 2011년에 조사 방식이 가계동향조사에서 가계금융복지조사로 바뀌어 그 앞뒤 값이 조금 다를 수 있습니다.',
-      noteD: 'OECD 평균은 그해 자료가 있는 회원국(10개국 이상)의 단순평균입니다. −가 좋은 쪽입니다.' },
+      note: ["세금을 내고 정부 지원을 받은 뒤의 소득(가처분소득)으로 잰 불평등", "OECD가 나라마다 같은 방식으로 모은 자료라 다른 나라와 비교 가능", "2011년 조사 방식 변경 (가계동향조사 → 가계금융복지조사) → 그 앞뒤 값이 조금 다를 수 있음"],
+      noteD: ["OECD 평균 = 그해 자료가 있는 회원국(10개국 이상)의 단순평균", "−가 좋은 쪽"] },
     house_supply: {
       badge: { g0: '정부별 평균 주택보급률 · 가구 수 대비 주택 수 (100% 넘으면 집이 가구보다 많음)', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '나라 전체에 집이 모자라지 않는지를 봅니다. 100%를 넘어도 지역·집 크기·가격에 따라 살 집이 부족할 수 있습니다. 이 사이트가 받는 한국은행 자료가 2010년부터라 그 전 정부는 비어 있습니다.',
-      noteD: '나라마다 주택과 가구를 세는 방법이 달라 OECD와 비교하지 않습니다.' },
+      note: ["나라 전체에 집이 모자라지 않는지 봄", "100%를 넘어도 지역·집 크기·가격에 따라 살 집이 부족할 수 있음", "이 사이트가 받는 한국은행 자료가 2010년부터 → 그 전 정부는 비어 있음"],
+      noteD: ["나라마다 주택·가구를 세는 방법이 달라 OECD와 비교하지 않음"] },
     youth_emp: {
       badge: { g0: '정부별 평균 청년(15~29세) 고용률', g1: '시차 1년 · 다음 해 고용률로 계산', d0: 'OECD 평균보다 몇 %p 높은가(+) 낮은가(−) · 15~24세 기준', d1: 'OECD 평균과의 차이 · 15~24세 · 시차 1년' },
-      note: '청년 가운데 일하는 사람의 비율입니다. 한국은 대학 진학률이 높고 군 복무가 있어 다른 나라보다 낮게 나오기 쉽습니다. 일자리의 질(정규직 여부, 임금)은 따로 봐야 합니다.',
-      noteD: 'OECD 비교는 나라마다 같은 기준이 있는 15~24세 자료(세계은행·ILO 추정)로 했습니다. 그래서 위 15~29세 값과 연령대가 다릅니다.' },
+      note: ["청년 가운데 일하는 사람의 비율", "대학 진학률이 높고 군 복무가 있어 다른 나라보다 낮게 나오기 쉬움", "일자리의 질(정규직 여부, 임금)은 따로 봐야 함"],
+      noteD: ["OECD 비교는 나라마다 같은 기준이 있는 15~24세 자료(세계은행·ILO 추정) 사용", "그래서 위 15~29세 값과 연령대가 다름"] },
     ext_unemp: {
       badge: { g0: '정부별 평균 확장실업률(고용보조지표3) · 낮을수록 좋음', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '공식 실업자에 더해, 더 일하고 싶은 단시간 근로자(주 36시간 미만)와 일하고 싶지만 구직활동을 쉬고 있는 사람까지 넣어 계산한 실업률입니다. 체감 실업에 더 가깝습니다. 통계청이 2015년부터 작성해 그 전 정부는 비어 있습니다.',
-      noteD: '한국은 ILO 국제기준을 따라 만들지만, 같은 방식의 OECD 평균 자료가 없어 비교하지 않습니다.' },
+      note: ["공식 실업자 + 더 일하고 싶은 단시간 근로자(주 36시간 미만) + 일하고 싶지만 구직을 쉬는 사람", "체감 실업에 더 가까움", "통계청이 2015년부터 작성 → 그 전 정부는 비어 있음"],
+      noteD: ["ILO 국제기준을 따르지만, 같은 방식의 OECD 평균 자료가 없어 비교하지 않음"] },
     nonreg: {
       badge: { g0: '정부별 평균 비정규직 비율 · 임금근로자 가운데 비정규직 (낮을수록 좋음)', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '해마다 8월 조사 기준입니다. 2019년에 조사 문항이 바뀌어 그해부터 비정규직으로 잡히는 사람이 늘었다는 통계청 설명이 있으니, 2019년 앞뒤를 비교할 때 주의해 주세요. 자료가 2000년대부터라 그 전 정부는 비어 있습니다.',
-      noteD: '나라마다 비정규직의 정의가 달라 OECD와 비교하지 않습니다.' },
+      note: ["해마다 8월 조사 기준", "2019년 조사 문항 변경으로 그해부터 비정규직으로 잡히는 사람이 늘었다는 통계청 설명 있음 → 2019년 앞뒤 비교 주의", "자료가 2000년대부터 → 그 전 정부는 비어 있음"],
+      noteD: ["나라마다 비정규직의 정의가 달라 OECD와 비교하지 않음"] },
     venture: {
       badge: { g0: '정부별 평균 벤처투자 규모 · 명목 GDP 대비 %', g1: '시차 2년 · 투자 환경 정책은 효과가 늦게 나타나 2년 뒤 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '벤처투자회사·벤처투자조합이 창업·벤처기업에 새로 투자한 금액을 경제 규모(GDP)로 나눈 값입니다. 정부 모태펀드 출자와 금리, 증시 상황에 크게 흔들립니다. 2004년부터 같은 기준의 공식 발표 숫자를 모았고, 2025년은 중기부 발표의 반올림 값(약 6.8조 원)입니다. 2020년부터 중기부가 함께 발표하는 신기술금융사 투자는 앞 시기와 비교하기 위해 넣지 않았습니다.',
-      noteD: '나라마다 벤처투자를 세는 범위가 달라 OECD와 비교하지 않습니다.' },
+      note: ["벤처투자회사·벤처투자조합이 창업·벤처기업에 새로 투자한 금액 ÷ GDP", "정부 모태펀드 출자, 금리, 증시 상황에 크게 흔들림", "2004년부터 같은 기준의 공식 발표 숫자 · 2025년은 중기부 발표의 반올림 값(약 6.8조 원)", "2020년부터 함께 발표되는 신기술금융사 투자는 앞 시기와 비교하려고 넣지 않음"],
+      noteD: ["나라마다 벤처투자를 세는 범위가 달라 OECD와 비교하지 않음"] },
     pir: {
       badge: { g0: '정부별 평균 PIR · 집값이 가구 연소득의 몇 배인가 (낮을수록 집 사기 쉬움)', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '국토교통부 주거실태조사에서 자기 집이 있는 가구의 집값 중간값을 연소득 중간값으로 나눈 값입니다(전국). 2016년 전에는 2년마다 조사해서 빈 해가 있고, 그래서 노무현 정부 시기는 자료가 모자랍니다. 수도권·서울은 이보다 훨씬 높습니다. 공식 발표 숫자를 한 해씩 모아 넣었고 행마다 출처를 적어 두었습니다.',
-      noteD: '나라마다 집값·소득을 재는 방법이 달라 OECD와 비교하지 않습니다.' },
+      note: ["자기 집이 있는 가구의 집값 중간값 ÷ 연소득 중간값 (국토교통부 주거실태조사, 전국)", "2016년 전에는 2년마다 조사 → 빈 해가 있어 노무현 정부 시기는 자료가 모자람", "수도권·서울은 이보다 훨씬 높음", "공식 발표 숫자를 한 해씩 모았고, 행마다 출처를 적어 둠"],
+      noteD: ["나라마다 집값·소득을 재는 방법이 달라 OECD와 비교하지 않음"] },
     own_rate: {
       badge: { g0: '정부별 평균 자가보유율 · 자기 집을 가진 가구의 비율', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '살고 있는지와 상관없이 집을 한 채 이상 가진 가구의 비율입니다(국토교통부 주거실태조사, 전국). 1인 가구가 빠르게 늘면 집이 늘어도 비율은 내려갈 수 있습니다. 2016년 전에는 2년마다 조사했습니다.',
-      noteD: '나라마다 기준이 달라 OECD와 비교하지 않습니다.' },
+      note: ["살고 있는지와 상관없이 집을 한 채 이상 가진 가구의 비율 (국토교통부 주거실태조사, 전국)", "1인 가구가 빠르게 늘면 집이 늘어도 비율은 내려갈 수 있음", "2016년 전에는 2년마다 조사"],
+      noteD: ["나라마다 기준이 달라 OECD와 비교하지 않음"] },
     integrity: {
       badge: { g0: '정부별 평균 공공기관 종합청렴도 · 10점 만점 (높을수록 청렴)', g1: '시차 1년 · 다음 해 점수로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '국민권익위원회가 민원인·공무원 설문과 부패 사건 감점으로 매기는 점수입니다. 2008년과 2012년에 측정 방식이 바뀌어 앞뒤 점수를 이어 볼 수 없고, 2022년부터는 청렴체감도·청렴노력도·부패실태를 합친 새 방식으로 바뀌었습니다. 그래서 같은 방식으로 잰 2012~2021년만 씁니다. 그 밖의 정부는 비교할 자료가 없어 비어 있는 것이지, 청렴했거나 부패했다는 뜻이 아닙니다.',
-      noteD: '국내 기관만 재는 점수라 OECD와 비교하지 않습니다.' },
+      note: ["국민권익위원회가 민원인·공무원 설문과 부패 사건 감점으로 매긴 점수", "2008·2012·2022년에 측정 방식이 바뀌어, 같은 방식인 2012~2021년만 씀", "비어 있는 정부 = 비교할 자료가 없다는 뜻 (청렴·부패 판단 아님)"],
+      noteD: ["국내 기관만 재는 점수라 OECD와 비교하지 않음"] },
     real_wage: {
       badge: { g0: '정부별 연평균 실질임금 상승률 · 상용근로자, 물가를 뺀 값', g1: '시차 1년 · 다음 해 값으로 계산', d0: 'OECD 비교 자료 없음', d1: 'OECD 비교 자료 없음' },
-      note: '사업체 상용근로자의 월평균 임금(명목)을 소비자물가로 나눠 물가를 뺀 뒤, 한 해 동안 얼마나 올랐는지 계산했습니다. 임시·일용근로자와 자영업자는 빠져 있습니다. 성과급이 몰린 해와 물가가 크게 오른 해에 크게 오르내립니다.',
-      noteD: '나라마다 임금 통계 범위가 달라 OECD와 비교하지 않습니다.' },
+      note: ["상용근로자 월평균 임금(명목)에서 물가를 뺀 뒤, 한 해 동안 오른 비율", "임시·일용근로자와 자영업자는 빠져 있음", "성과급이 몰린 해, 물가가 크게 오른 해에 크게 오르내림"],
+      noteD: ["나라마다 임금 통계 범위가 달라 OECD와 비교하지 않음"] },
     cpi_ti: {
       badge: { g0: '부패인식지수 · 0~100점, 높을수록 청렴하다고 평가', g1: '시차 1년 · 다음 해 점수로 계산', d0: 'OECD 평균보다 몇 점 높은가(+) 낮은가(−)', d1: 'OECD 평균과의 차이 · 시차 1년' },
-      note: '전문가·기업인이 본 나라 전체 공공부문의 부패 인식입니다. 대통령 개인의 부패를 잰 것이 아닙니다. 2012년에 계산 방식이 바뀌어 그 전 점수와는 비교하지 않습니다. 지수의 연도는 그 전 1~2년 조사를 모은 것입니다.',
-      noteD: 'OECD 평균은 현재 회원국 38개국(한국 포함)의 단순평균입니다.' }
+      note: ["전문가·기업인이 본 나라 전체 공공부문의 부패 인식", "대통령 개인의 부패를 잰 것이 아님", "2012년 계산 방식 변경 → 그 전 점수와 비교하지 않음", "지수의 연도 = 그 전 1~2년 조사를 모은 것"],
+      noteD: ["OECD 평균 = 현재 회원국 38개국(한국 포함)의 단순평균"] }
   };
 
   const state = { tab: 0, chip: 0, era: 0, oecd: false, lag: false };
@@ -171,7 +171,7 @@
     const n = govs.length;
     const grid = 'grid-template-columns:repeat(' + n + ',minmax(0,1fr));min-width:' + (n * 52) + 'px';
     chart.style.cssText = grid; labels.style.cssText = grid;
-    if (!ind) { chart.replaceChildren(); labels.replaceChildren(); return; }
+    if (!ind) { for (const id of ['chart', 'labels', 'hchart', 'legend', 'note', 'rules']) document.getElementById(id).replaceChildren(); return; }
 
     const mode = (state.oecd ? 'd' : 'g') + (state.lag ? 1 : 0);
     const vals = ind.values[mode] || {};
@@ -184,42 +184,75 @@
     const zero = maxNeg > 0 ? Math.round(maxNeg * k) + 24 : 0;
     const t = TEXT[ind.id] || { badge: {}, note: '', noteD: '' };
 
-    const cols = govs.map((g) => {
-      const x = vals[g.name];
-      const name = LABEL[g.name] || g.name;
-      if (!ok(x)) {
-        const why = g.name === '이재명' && state.lag ? '아직 발표 전' : '자료 없음';
-        return el('div', { class: 'col', style: 'padding-bottom:' + zero + 'px', title: name + ': ' + why },
-          el('span', { class: 'val' }, why), el('div', { class: 'bar none' }));
-      }
+    // 정부마다 막대 한 개에 필요한 값을 먼저 계산 (넓은 화면 세로 막대 · 좁은 화면 가로 막대 공용)
+    const items = govs.map((g) => {
+      const x = vals[g.name], name = LABEL[g.name] || g.name;
+      if (!ok(x)) return { g, name, why: g.name === '이재명' && state.lag ? '아직 발표 전' : '자료 없음' };
       const [v, cov] = x, neg = v < 0, part = cov < 100;
       const bad = ind.better === 'neutral' ? false : ind.better === 'low' ? (state.oecd && v > 0) : neg;
       const down = ind.better === 'neutral' && neg;
-      const h = Math.max(4, Math.round(Math.abs(v) * k));
-      const txt = num(v, unit, state.oecd) + (part ? ' · 자료 ' + Math.round(cov) + '%' : '');
       const base = bad ? '#CD2E3A' : down ? '#6B7A8F' : '#0047A0';
       const fill = part && !bad ? 'repeating-linear-gradient(45deg,' + base + ' 0 6px,' + (down ? '#8E9BAD' : '#3A6FC0') + ' 6px 12px)' : base;
-      const bar = el('div', { class: 'bar', style: 'height:' + h + 'px;background:' + fill });
-      const label = el('span', { class: 'val', style: neg ? 'color:' + (bad ? '#CD2E3A' : '#4A4A5E') : '' }, txt);
-      return neg
-        ? el('div', { class: 'col', style: 'padding-bottom:' + Math.max(0, zero - h - 24) + 'px', title: name + ': ' + txt }, bar, label)
-        : el('div', { class: 'col', style: 'padding-bottom:' + zero + 'px', title: name + ': ' + txt }, label, bar);
+      return { g, name, v, cov, neg, part, bad, fill, val: num(v, unit, state.oecd) };
+    });
+
+    const cols = items.map((it) => {
+      if (it.why) return el('div', { class: 'col', style: 'padding-bottom:' + zero + 'px', title: it.name + ': ' + it.why },
+        el('span', { class: 'val' }, it.why), el('div', { class: 'bar none' }));
+      const h = Math.max(4, Math.round(Math.abs(it.v) * k));
+      const txt = it.val + (it.part ? ' · 자료 ' + Math.round(it.cov) + '%' : '');
+      const bar = el('div', { class: 'bar', style: 'height:' + h + 'px;background:' + it.fill });
+      const label = el('span', { class: 'val', style: it.neg ? 'color:' + (it.bad ? '#CD2E3A' : '#4A4A5E') : '' }, txt);
+      return it.neg
+        ? el('div', { class: 'col', style: 'padding-bottom:' + Math.max(0, zero - h - 24) + 'px', title: it.name + ': ' + txt }, bar, label)
+        : el('div', { class: 'col', style: 'padding-bottom:' + zero + 'px', title: it.name + ': ' + txt }, label, bar);
     });
     chart.replaceChildren(...cols, ...(zero > 0 ? [el('div', { class: 'zero', style: 'bottom:' + zero + 'px' })] : []));
     document.getElementById('badge').textContent = t.badge[mode] || '';
     chart.setAttribute('aria-label', ind.chip + ' 정부별 비교 그래프. 막대 위에 마우스를 올리면 값이 보입니다.');
 
+    const face = (g, size) => PORTRAIT[g.name]
+      ? el('img', { src: 'assets/img/p/' + PORTRAIT[g.name] + '.png', alt: '', width: size, height: size })
+      : el('span', { class: 'junta', 'aria-hidden': 'true' }, '군정');
+    const years = (g) => g.start.slice(0, 4) + '–' + (g.end ? g.end.slice(2, 4) : '');
     labels.replaceChildren(...govs.map((g) => el('div', {},
-      PORTRAIT[g.name] ? el('img', { src: 'assets/img/p/' + PORTRAIT[g.name] + '.png', alt: '', width: 40, height: 40 }) : el('span', { class: 'junta', 'aria-hidden': 'true' }, '군정'),
-      el('span', { class: 'nm' }, LABEL[g.name] || g.name),
-      el('span', { class: 'yr' }, g.start.slice(0, 4) + '–' + (g.end ? g.end.slice(2, 4) : '')))));
+      face(g, 40), el('span', { class: 'nm' }, LABEL[g.name] || g.name), el('span', { class: 'yr' }, years(g)))));
 
-    const legend = ind.better === 'neutral' ? '파란 막대 = 올랐음 · 회색 막대 = 내렸음' : '빨간 막대 = 나쁜 쪽';
+    // 좁은 화면: 정부마다 한 줄, 막대는 가로로 (옆으로 넘기지 않아도 모든 정부가 보임)
+    const span = maxPos + maxNeg || 1, z = (maxNeg / span) * 100;
+    const hchart = document.getElementById('hchart');
+    hchart.setAttribute('aria-label', ind.chip + ' 정부별 비교 그래프');
+    hchart.replaceChildren(...items.map((it) => {
+      const who = el('div', { class: 'who', title: it.name }, face(it.g, 28), el('span', { class: 'nm' }, it.g.name === '국가재건최고회의' ? '군정' : it.g.name), el('span', { class: 'yr' }, years(it.g)));
+      const track = el('div', { class: 'track' }, el('i', { class: 'z', style: 'left:' + z + '%' }));
+      if (it.why) return el('div', { class: 'hrow' }, who, track, el('div', { class: 'hv none' }, it.why));
+      const w = Math.max(1.5, (Math.abs(it.v) / span) * 100);
+      track.prepend(el('i', { class: 'hbar', style: 'left:' + (it.neg ? z - w : z) + '%;width:' + w + '%;background:' + it.fill }));
+      return el('div', { class: 'hrow' }, who, track,
+        el('div', { class: 'hv', style: it.bad ? 'color:#CD2E3A' : '' }, it.val,
+          it.part ? el('small', {}, '자료 ' + Math.round(it.cov) + '%') : ''));
+    }));
+
+    // 그래프 읽는 법 (색 견본)
+    const sw = (style, text) => el('span', {}, el('i', { style }), text);
+    document.getElementById('legend').replaceChildren(...[
+      ind.better === 'neutral'
+        ? [sw('background:#0047A0', '올랐음'), sw('background:#6B7A8F', '내렸음')]
+        : [sw('background:#0047A0', '좋은 쪽'), sw('background:#CD2E3A', '나쁜 쪽')],
+      sw('background:repeating-linear-gradient(45deg,#0047A0 0 4px,#3A6FC0 4px 8px)', '재임 일부만 자료'),
+      sw('background:transparent;border-style:dashed', '자료 없음')
+    ].flat());
+
+    const notes = state.oecd ? t.noteD : t.note;
+    document.getElementById('note').replaceChildren(...[].concat(notes || []).map((x) => el('li', {}, x)));
     document.getElementById('src').replaceChildren(
-      '출처: ' + ind.src + (state.oecd && ind.srcD ? ', ' + ind.srcD : '') + ' · 기준일: ' + D.asOf + ' · ' + D.rules.weighting + ' · ' + D.rules.acting, el('br'),
-      legend + ' · 점선 = 0 · 빗금 막대 = 재임 기간 일부만 자료가 있음 · 자료가 재임 기간의 ' + MIN + '% 미만이면 "자료 없음"' +
-        (state.era === 0 ? ' · 군정(최고회의) = 1962.3~1963.12 국가재건최고회의 의장이 대통령 권한을 대행한 기간으로, 박정희 정부 평균과 따로 계산' : ''), el('br'),
-      state.oecd ? t.noteD : t.note);
+      el('b', {}, '출처 '), ind.src + (state.oecd && ind.srcD ? ', ' + ind.srcD : ''), el('br'), el('b', {}, '기준일 '), D.asOf);
+    document.getElementById('rules').replaceChildren(...[
+      D.rules.weighting, D.rules.acting,
+      '자료가 재임 기간의 ' + MIN + '% 미만이면 "자료 없음"',
+      '빗금 막대 = 재임 기간 일부만 자료가 있음',
+      ...(state.era === 0 ? ['군정(최고회의) = 1962.3~1963.12 국가재건최고회의 의장이 대통령 권한을 대행한 기간 · 박정희 정부 평균과 따로 계산'] : [])
+    ].map((x) => el('li', {}, x)));
   }
 
   function render(updateHash) {
