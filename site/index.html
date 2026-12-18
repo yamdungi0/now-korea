@@ -31,9 +31,10 @@
   <div class="wrap">
     <div class="hero-top">
       <span class="tag y">01 대한민국의 복을 담습니다 · 조각보 태극기</span>
-      <span class="small" style="color:#D9D0B8">조각 0 / 2,400 · 곧 열립니다</span>
+      <span id="flag-count" class="small" style="color:#D9D0B8">조각 0 / 2,400</span>
     </div>
     <div class="flag-frame"><div id="flag" class="flag-grid" aria-hidden="true"></div></div>
+    <p id="piece-view" class="piece-view" role="status">채워진 조각을 누르면 그 바람이 보여요</p>
     <h1 id="flag-h">한 사람의 바람이 한 조각이 되어 태극기가 됩니다</h1>
   </div>
 </section>
@@ -41,14 +42,26 @@
 <main class="wrap">
   <section class="home-grid" id="soon">
     <div class="card" style="box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;gap:12px">
-      <h2 style="font-size:20px">나의 바람 한 줄</h2>
+      <h2 style="font-size:20px"><label for="wish">나의 바람 한 줄</label></h2>
       <p style="margin:0;font-size:14px;line-height:1.8;color:var(--soft)">옛사람들은 복을 빌며 자투리 천을 이어 조각보를 지었어요.<br>나라가 제대로 돌아가길 바라는 마음을 한 줄 남겨 주세요.</p>
-      <div class="soon-box"><b>준비 중</b><ul><li>저장 서버와 스팸 방지를 갖춘 뒤 열림</li></ul></div>
-      <p class="small muted" style="margin:0">열리면: 한국에서만 · 하루 3번까지 · 이름·연락처 받지 않음</p>
+      <form id="wish-form" class="wish-form" novalidate>
+        <textarea id="wish" name="wish" rows="3" maxlength="100" placeholder="예: 아이들이 마음껏 꿈꿀 수 있는 나라" disabled></textarea>
+        <div class="wish-row"><span id="wish-count" class="small muted">0 / 100</span><button id="wish-send" type="submit" class="btn" disabled>조각 잇기</button></div>
+        <div id="ts"></div>
+        <p id="wish-msg" class="wish-msg" role="status">불러오는 중…</p>
+      </form>
+      <ul class="plain small muted">
+        <li>한국에서만 · 하루 3번까지 · 이름·연락처 받지 않음</li>
+        <li>글은 검토 뒤 공개 · 조각은 바로 태극기에 이어짐</li>
+        <li>링크·전화번호·이메일·욕설은 남길 수 없음</li>
+      </ul>
     </div>
     <div class="card" style="box-shadow:6px 6px 0 var(--green);display:flex;flex-direction:column;gap:12px">
       <h2 style="font-size:20px">국민이 가장 많이 바란 말</h2>
-      <div class="soon-box"><b>준비 중</b><ul><li>조각이 모이면 많이 나온 낱말을 크게 보여 줌</li><li>욕설과 실명은 빼고 셈</li></ul></div>
+      <div id="words" class="words"><p class="small muted" style="margin:0">불러오는 중…</p></div>
+      <p class="small muted" style="margin:0">최근 공개된 바람 200개 기준 · 욕설과 대통령 실명은 빼고 셈</p>
+      <h3 style="font-size:16px;margin-top:8px">최근 이어진 바람</h3>
+      <ul id="recent" class="recent"></ul>
     </div>
   </section>
 
