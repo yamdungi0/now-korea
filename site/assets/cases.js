@@ -42,7 +42,7 @@
       Object.keys(STATUS).filter((k) => t[k]).map((k) => el('span', { class: 'stat ' + STATUS[k][1] }, STATUS[k][0] + ' ', el('b', {}, t[k]))));
     const body = p.cases.length
       ? el('div', { class: 'case-list' }, p.cases.map(card))
-      : el('div', { class: 'case-empty' }, el('b', {}, '대통령 본인의 확정판결·기소 기록이 없습니다.'),
+      : el('div', { class: 'case-empty' }, el('b', {}, '대통령 본인의 확정판결·기소 기록 없음'),
           el('span', {}, ' 빠진 기록이 있다면 정정 요청으로 알려 주세요.'));
     document.getElementById('case-view').replaceChildren(
       el('div', { class: 'case-head' },
@@ -60,7 +60,7 @@
       const r = await fetch('data/cases.json', { cache: 'no-cache' });
       DATA = await r.json();
     } catch (e) {
-      box.replaceChildren(el('p', { class: 'soon-box' }, '사건 기록을 불러오지 못했습니다.'));
+      box.replaceChildren(el('p', { class: 'soon-box' }, '사건 기록을 불러오지 못했어요.'));
       return;
     }
     document.getElementById('case-asof').textContent = '기준일 ' + DATA.asOf + ' · ' + DATA.note;

@@ -76,7 +76,7 @@
       }).filter(Boolean));
       document.getElementById('asof').textContent = '기준일 ' + d.asOf + ' · 출처: 한국은행 ECOS, 세계은행, 국제투명성기구';
     } catch (e) {
-      box.replaceChildren(el('p', { class: 'soon-box' }, '지표를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'));
+      box.replaceChildren(el('p', { class: 'soon-box' }, '지표를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
       console.error(e);
     }
   }

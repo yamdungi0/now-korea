@@ -275,3 +275,11 @@ h1,h2{word-break:keep-all}
   .judge-lv{font-size:15px}
   .rulebox li{font-size:13px}
 }
+
+/* 문서 머리말·카드 안 짧은 항목 */
+.lead-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:16px;color:var(--soft)}
+.lead-list li::before,.plain li::before{content:'';display:inline-block;width:6px;height:6px;background:var(--blue);margin:0 8px 3px 0;vertical-align:middle}
+.plain{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.plain li{padding-left:14px;text-indent:-14px}
+.plain li::before{background:currentColor}
+@media (max-width:640px){.lead-list{font-size:14.5px}.doc p,.doc li{font-size:14px;line-height:1.75}}
