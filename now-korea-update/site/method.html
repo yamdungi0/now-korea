@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계산 방법과 정정 요청 — 지금 한국은?</title>
+<meta name="description" content="지금 한국은?의 모든 숫자를 어떻게 계산했는지, 어디서 가져왔는지, 틀린 곳은 어떻게 바로잡는지 설명합니다.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23CD2E3A'/%3E%3Crect x='2' width='2' height='2' fill='%23F2B705'/%3E%3Crect x='4' width='2' height='2' fill='%230047A0'/%3E%3Crect y='2' width='2' height='2' fill='%23FFFFFF'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%231B1B2F'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%232E8B57'/%3E%3C/svg%3E">
+<script src="assets/common.js" defer></script>
+<script src="assets/method.js" defer></script>
+</head>
+<body>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="./">
+      <svg width="36" height="24" viewBox="0 0 6 4" shape-rendering="crispEdges" aria-hidden="true"><rect width="2" height="2" fill="#CD2E3A"/><rect x="2" width="2" height="2" fill="#F2B705"/><rect x="4" width="2" height="2" fill="#0047A0"/><rect y="2" width="2" height="2" fill="#FFFFFF" stroke="#1B1B2F" stroke-width="0.25"/><rect x="2" y="2" width="2" height="2" fill="#1B1B2F"/><rect x="4" y="2" width="2" height="2" fill="#2E8B57"/></svg>
+      지금 한국은?
+    </a>
+    <nav class="nav" aria-label="주 메뉴">
+      <a href="./">복을 담습니다</a>
+      <a href="indicators.html">지표</a>
+      <a class="soon" href="./#soon" title="준비 중">언론 보도 · 준비 중</a>
+      <a class="soon" href="./#soon" title="준비 중">외신 · 준비 중</a>
+      <a href="./#dangbu">당부</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap doc">
+  <span class="tag">계산 방법</span>
+  <h1>숫자는 이렇게 만들었습니다</h1>
+  <p class="lead">모든 정부에 같은 지표, 같은 기간 규칙, 같은 출처를 씁니다. 숫자는 정부가 그 결과를 만들었다는 뜻이 아니라, 그 정부 시기에 나라가 어땠는지를 보여 줍니다.</p>
+  <nav class="toc" aria-label="이 페이지 차례">
+    <a href="#period">기간 규칙</a><a href="#coverage">자료가 모자랄 때</a><a href="#lag">정책 시차</a><a href="#oecd">OECD 비교</a><a href="#sources">지표별 출처</a><a href="#update">갱신</a><a href="#limits">한계</a><a href="#correction">정정 요청</a>
+  </nav>
+
+  <section id="period">
+    <h2>기간 규칙</h2>
+    <ul>
+      <li><b>재임 일수만큼 나눕니다.</b> 연간 지표는 한 해를 그해에 재임한 날수만큼 정부별로 나눠 가중 평균합니다. 예를 들어 2022년은 문재인 정부 129일, 윤석열 정부 236일 몫입니다.</li>
+      <li><b>월간 지표는 15일 규칙을 씁니다.</b> 집값·전세가처럼 매달 나오는 지표는 그 달에 15일 이상 재임한 정부의 몫으로 봅니다.</li>
+      <li><b>권한대행 기간은 어느 정부에도 넣지 않습니다.</b> 탄핵소추로 직무가 정지된 기간도 마찬가지입니다.</li>
+      <li><b>군정 기간은 따로 보여 줍니다.</b> 1962년 3월~1963년 12월 국가재건최고회의 의장이 대통령 권한을 대행한 기간은 '군정(최고회의)' 막대로 따로 계산하고, 박정희 정부 평균에는 넣지 않습니다.</li>
+      <li>윤보선 대통령 시기는 내각제여서 정부 운영을 장면 총리가 맡았습니다. 그래서 '윤보선(장면 내각)'으로 적습니다.</li>
+    </ul>
+    <div class="table-wrap"><table>
+      <caption>계산에서 빼는 기간</caption>
+      <thead><tr><th>기간</th><th>내용</th></tr></thead>
+      <tbody>
+        <tr><td>1960.4.27~1960.8.12</td><td>4·19 혁명 뒤 과도 정부(허정 등 권한대행)</td></tr>
+        <tr><td>1979.10.27~1979.12.5</td><td>10·26 뒤 최규하 권한대행</td></tr>
+        <tr><td>1980.8.17~1980.8.31</td><td>박충훈 권한대행</td></tr>
+        <tr><td>2004.3.12~2004.5.13</td><td>노무현 대통령 탄핵소추로 직무정지(고건 권한대행)</td></tr>
+        <tr><td>2016.12.9~2017.5.9</td><td>박근혜 대통령 탄핵소추·파면 뒤(황교안 권한대행)</td></tr>
+        <tr><td>2024.12.14~2025.6.3</td><td>윤석열 대통령 탄핵소추·파면 뒤(한덕수·최상목 등 권한대행)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="coverage">
+    <h2>자료가 모자랄 때</h2>
+    <p>통계가 시작되기 전 시기나 아직 발표되지 않은 해는 계산에 넣지 않습니다. 재임 기간 가운데 자료가 있는 부분이 <b>30% 미만이면 '자료 없음'</b>으로 표시하고, 30~99%이면 빗금 막대와 함께 반영 비율을 적습니다.</p>
+  </section>
+
+  <section id="lag">
+    <h2>정책 시차</h2>
+    <p>정책의 효과는 늦게 나타나기도 합니다. '정책 효과 시차 적용'을 켜면 산업 지표는 2년 뒤, 나머지는 1년 뒤의 값으로 다시 계산합니다. 예를 들어 1998년 외환위기의 성장률은 시차를 켜지 않으면 김대중 정부, 켜면 김영삼 정부 몫으로 들어갑니다. 어느 쪽이 맞다고 정하지 않고 두 가지를 모두 보여 드립니다.</p>
+  </section>
+
+  <section id="oecd">
+    <h2>OECD 비교</h2>
+    <p>경제가 커질수록 성장률은 자연히 낮아지고, 세계 경기도 모든 나라에 영향을 줍니다. 그래서 해마다 '한국 값 − OECD 평균'을 구한 뒤 같은 방식으로 평균한 값도 보여 드립니다.</p>
+    <ul>
+      <li>OECD 평균은 세계은행의 'OECD members' 값(현재 회원국 기준)을 씁니다. 그래서 1996년 가입 전 한국도 들어 있습니다.</li>
+      <li>고용률·실업률은 한국 값도 세계은행(ILO 추정)을 써서, 같은 방식으로 만든 숫자끼리 뺍니다.</li>
+      <li>부패인식지수는 같은 자료 안의 OECD 38개국 단순평균과 비교합니다.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>지표별 출처</h2>
+    <p>아래 표는 사이트가 실제로 읽는 숫자 파일에서 자동으로 만들어집니다.</p>
+    <div class="table-wrap"><table id="src-table">
+      <thead><tr><th>기준</th><th>지표</th><th>출처</th><th>자료 기간</th><th>OECD 비교</th><th>시차</th></tr></thead>
+      <tbody><tr><td colspan="6">불러오는 중…</td></tr></tbody>
+    </table></div>
+    <p class="small muted" id="src-asof"></p>
+  </section>
+
+  <section id="update">
+    <h2>갱신</h2>
+    <p>매달 5일 아침 한국은행·세계은행에서 최신 자료를 받아 다시 계산합니다. 한 지표라도 받아 오지 못하면 기존 숫자를 그대로 둡니다. 한국은행 국민계정은 속보치 → 잠정치 → 확정치 순서로 고쳐지므로, 같은 해의 숫자가 예전 뉴스와 0.1~0.7%p 다를 수 있습니다. 이 사이트는 늘 가장 최근에 고쳐진 값을 씁니다.</p>
+    <p>계산 코드는 모두 공개되어 있습니다: <a href="https://github.com/yamdungi0/now-korea" rel="noopener">github.com/yamdungi0/now-korea</a></p>
+  </section>
+
+  <section id="limits">
+    <h2>한계</h2>
+    <ul>
+      <li>정부 시기와 지표가 함께 움직였다고 해서 그 정부가 원인이라는 뜻은 아닙니다. 세계 경기, 앞 정부의 정책, 인구 변화가 함께 작용합니다.</li>
+      <li>재임이 짧으면(예: 최규하 정부 8개월) 한두 해의 사정이 평균을 크게 흔듭니다.</li>
+      <li>부패인식지수는 나라 전체 공공부문에 대한 전문가·기업인의 인식이며, 대통령 개인의 부패를 잰 것이 아닙니다.</li>
+      <li>집값은 오르면 집이 없는 사람에게는 부담이, 있는 사람에게는 자산이 되므로 좋고 나쁨을 색으로 나누지 않습니다.</li>
+    </ul>
+  </section>
+
+  <section id="correction">
+    <h2>정정 요청</h2>
+    <p>틀린 숫자, 빠진 사실, 한쪽으로 치우친 설명이 보이면 알려 주세요. 누가 요청했든 같은 기준으로 검토합니다.</p>
+    <ol>
+      <li><b>무엇이</b> 틀렸는지 (페이지, 지표, 정부)</li>
+      <li><b>근거</b>가 되는 자료나 링크 (공식 통계, 판결문, 기관 발표 등)</li>
+      <li>답을 받을 이메일 (답장 말고는 쓰지 않습니다)</li>
+    </ol>
+    <p class="contact-line">보낼 곳: <span data-contact>준비 중</span></p>
+    <p>검토 결과는 아래 정정 이력에 남기고, 고친 내용은 지우지 않고 무엇을 언제 왜 고쳤는지 적습니다.</p>
+    <h3>정정 이력</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>날짜</th><th>고친 내용</th><th>이유</th></tr></thead>
+      <tbody><tr><td colspan="3">아직 없습니다.</td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>지금 한국은? · 모든 숫자에는 출처와 기준일이 붙습니다</span>
+    <span class="foot-links"><a href="method.html">계산 방법</a> · <a href="method.html#correction">정정 요청</a> · <a href="privacy.html">개인정보 처리방침</a></span>
+  </div>
+</footer>
+</body>
+</html>
