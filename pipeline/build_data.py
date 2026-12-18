@@ -36,6 +36,7 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #            ("wb_gap", 코드)  = 세계은행 한국 − 세계은행 OECD 평균 (같은 방식끼리)
 #            ("csv_mean", 파일) = 같은 파일의 OECD 38개국 단순평균
 #  transform: "pct" 이면 지수를 전년 대비 상승률(%)로 바꿔서 씀 (예: 물가지수)
+#  method  : "derived" 이면 parts 에 적은 지표들의 값을 더함 (예: 경제고통지수 = 물가 + 실업률)
 #  method  : "annual"(연간값을 재임 일수로 가중) · "monthly_real"(월별 지수 ÷ 물가, 재임 중 연평균 상승률)
 #  lag     : 정책 시차(년). 화면의 '시차 적용'을 켰을 때 쓰는 값
 #  better  : "high"(높을수록 좋음) · "low"(낮을수록 좋음) · "neutral"(좋고 나쁨을 나누지 않음)
@@ -74,6 +75,11 @@ INDICATORS = [
     dict(id="cpi_ti", tab="부패", chip="부패인식지수(CPI)", unit="점", unitD="점", method="annual", lag=1, better="high",
          kor=("csv", "ti_cpi_2012_2025.csv", "KOR"), oecd=("csv_mean", "ti_cpi_2012_2025.csv"),
          src="국제투명성기구 부패인식지수(CPI) 2012~2025", srcD="같은 자료의 OECD 38개국 단순평균"),
+    # 다른 지표를 더해서 만드는 지표는 맨 뒤에 (재료 지표가 먼저 계산돼야 함)
+    dict(id="misery", tab="경제", chip="경제고통지수", unit="", unitD="", method="derived", parts=["infl", "unemp"],
+         lag=1, better="low", oecd=None,
+         src="소비자물가 상승률 + 실업률 (위 두 지표와 같은 출처, 2000년부터)",
+         srcD="세계은행 물가 상승률 차이 + 실업률 차이"),
 ]
 
 # 이전에 화면에 올린 값. 새로 계산한 값이 크게 다르면 알려 줍니다(통계 개정이면 정상).
@@ -108,6 +114,7 @@ def get_json(url, label, params=None, tries=3):
 
 
 _WB_CACHE = {}
+SERIES = {}   # 계산한 연도별 값 (derived 지표의 재료)
 
 
 def ecos(stat, cycle, item):
@@ -214,9 +221,18 @@ def by_gov_monthly(change, month_owner, lag):
 
 def build_one(ind, year_days, month_owner, cache):
     lag = ind["lag"]
-    if ind["method"] == "annual":
-        kor = load_korea(ind)
-        gap = load_gap(ind, kor)
+    if ind["method"] in ("annual", "derived"):
+        if ind["method"] == "annual":
+            kor = load_korea(ind)
+            gap = load_gap(ind, kor)
+        else:
+            missing = [p for p in ind["parts"] if p not in SERIES]
+            if missing:
+                raise RuntimeError("재료 지표가 없습니다: " + ", ".join(missing))
+            kor = sum(SERIES[p][0] for p in ind["parts"]).dropna()
+            gaps = [SERIES[p][1] for p in ind["parts"]]
+            gap = sum(gaps).dropna() if all(g is not None for g in gaps) else None
+        SERIES[ind["id"]] = (kor, gap)
         res = {"g0": by_gov_annual(kor, year_days, 0), "g1": by_gov_annual(kor, year_days, lag)}
         res["d0"] = by_gov_annual(gap, year_days, 0) if gap is not None else {}
         res["d1"] = by_gov_annual(gap, year_days, lag) if gap is not None else {}
@@ -258,7 +274,7 @@ def main(out_path=None, today=None):
             problems.append(f"{ind['id']}: {e}")
             print(f"✗ {ind['id']} 실패: {e}")
             continue
-        meta = {k: v for k, v in ind.items() if k not in ("kor", "oecd", "deflator", "transform")}
+        meta = {k: v for k, v in ind.items() if k not in ("kor", "oecd", "deflator", "transform", "parts")}
         indicators[ind["id"]] = {**meta, "values": res, "latest": latest, "series": series}
         print(f"✓ {ind['tab']} · {ind['chip']}")
 
