@@ -2,7 +2,15 @@
   // Cloudflare 설정. 이름은 대시보드의 Worker 이름과 같게 둡니다.
   "name": "now-korea",
   "compatibility_date": "2026-12-15",
+  // /api/ 로 오는 요청만 이 코드가 처리하고, 나머지는 site/ 화면 파일을 그대로 보냄
+  "main": "src/worker.js",
   "assets": {
-    "directory": "./site"
+    "directory": "./site",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    // Turnstile 공개 키 (공개돼도 괜찮은 값). 비어 있으면 조각보는 '준비 중'으로 보임
+    "TURNSTILE_SITEKEY": ""
   }
+  // 비밀값 TURNSTILE_SECRET, HASH_SALT 는 여기 적지 말고 Cloudflare 대시보드의 Secret 으로 넣음
 }
