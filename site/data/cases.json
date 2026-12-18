@@ -1,83 +1,429 @@
 {
  "asOf": "2026-12-18",
- "note": "대통령 본인이 피고인·피의자였던 주요 사건만 모았습니다. 가족·측근 사건은 넣지 않습니다. 고발·기소는 유죄가 아니며, 부패 점수에는 '부패 범죄'로 표시된 유죄 확정만 들어갑니다.",
+ "note": "대통령 본인이 피고인·피의자였던 주요 사건만 모음 · 가족·측근 사건은 넣지 않음 · 고발·기소는 유죄가 아님 · 괴물 단계에는 '재임 중 부패 범죄 유죄 확정'만 +1로 들어감",
  "presidents": [
-  {"name": "이재명", "img": "lee-jae-myung", "term": "2025-", "note": "재임 중 재판은 법원이 헌법 84조(대통령 불소추)를 적용해 멈췄습니다. 재임 전 진행 중이던 재판은 계속해야 한다는 반대 의견도 있습니다. 아래 사건은 모두 대통령이 되기 전의 일입니다.",
+  {
+   "name": "이재명",
+   "img": "lee-jae-myung",
+   "term": "2025-",
+   "note": "재임 중 재판은 법원이 헌법 84조(대통령 불소추)를 적용해 멈췄습니다. 재임 전 진행 중이던 재판은 계속해야 한다는 반대 의견도 있습니다. 아래 사건은 모두 대통령이 되기 전의 일입니다.",
    "cases": [
-    {"title": "공직선거법 위반(허위사실 공표)", "kind": "other", "status": "suspended", "date": "2025.6", "detail": "대법원이 2025년 5월 무죄 원심을 깨고 유죄 취지로 파기환송. 파기환송심 기일이 '추후 지정'으로 멈춤.",
-     "src": [["법률신문", "https://www.lawtimes.co.kr/news/articleView.html?idxno=208654"]]},
-    {"title": "대장동·위례·성남FC·백현동 의혹", "charges": "배임·뇌물 등", "kind": "corruption", "status": "suspended", "date": "2025.6", "detail": "1심 진행 중 재판 기일이 '추후 지정'으로 멈춤. 성남시장 시절 일에 관한 혐의.",
-     "src": [["뉴데일리", "https://www.newdaily.co.kr/site/data/html/2025/06/10/2025061000344.amp.html"]]},
-    {"title": "쌍방울 대북송금 의혹", "charges": "뇌물 등", "kind": "corruption", "status": "suspended", "date": "2025", "detail": "경기지사 시절 쌍방울이 경기도를 대신해 북한에 800만 달러를 보냈다는 혐의로 공범 기소. 취임 뒤 대통령 재판만 멈춤. 민주당은 '조작기소'라고 주장.",
-     "src": [["연합뉴스(한민족센터)", "https://www.koreancenter.or.kr/news/articleView.html?idxno=1448972"]]},
-    {"title": "위증교사", "kind": "other", "status": "suspended", "date": "2025.6", "detail": "항소심이 헌법 84조에 따라 멈춤.",
-     "src": [["법률신문", "https://www.lawtimes.co.kr/news/articleView.html?idxno=208730"]]}
-   ]},
-  {"name": "윤석열", "img": "yoon-suk-yeol", "term": "2022-25",
+    {
+     "title": "공직선거법 위반(허위사실 공표)",
+     "kind": "other",
+     "status": "suspended",
+     "date": "2025.6",
+     "detail": "대법원이 2025년 5월 무죄 원심을 깨고 유죄 취지로 파기환송. 파기환송심 기일이 '추후 지정'으로 멈춤.",
+     "src": [
+      [
+       "법률신문",
+       "https://www.lawtimes.co.kr/news/articleView.html?idxno=208654"
+      ]
+     ]
+    },
+    {
+     "title": "대장동·위례·성남FC·백현동 의혹",
+     "charges": "배임·뇌물 등",
+     "kind": "corruption",
+     "status": "suspended",
+     "date": "2025.6",
+     "detail": "1심 진행 중 재판 기일이 '추후 지정'으로 멈춤. 성남시장 시절 일에 관한 혐의.",
+     "src": [
+      [
+       "뉴데일리",
+       "https://www.newdaily.co.kr/site/data/html/2025/06/10/2025061000344.amp.html"
+      ]
+     ]
+    },
+    {
+     "title": "쌍방울 대북송금 의혹",
+     "charges": "뇌물 등",
+     "kind": "corruption",
+     "status": "suspended",
+     "date": "2025",
+     "detail": "경기지사 시절 쌍방울이 경기도를 대신해 북한에 800만 달러를 보냈다는 혐의로 공범 기소. 취임 뒤 대통령 재판만 멈춤. 민주당은 '조작기소'라고 주장.",
+     "src": [
+      [
+       "연합뉴스(한민족센터)",
+       "https://www.koreancenter.or.kr/news/articleView.html?idxno=1448972"
+      ]
+     ]
+    },
+    {
+     "title": "위증교사",
+     "kind": "other",
+     "status": "suspended",
+     "date": "2025.6",
+     "detail": "항소심이 헌법 84조에 따라 멈춤.",
+     "src": [
+      [
+       "법률신문",
+       "https://www.lawtimes.co.kr/news/articleView.html?idxno=208730"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "윤석열",
+   "img": "yoon-suk-yeol",
+   "term": "2022-25",
    "note": "12·3 비상계엄 뒤 탄핵·파면되었고, 형사재판 여러 건이 1·2심 단계입니다.",
    "cases": [
-    {"title": "헌법재판소 탄핵 파면", "kind": "constitution", "status": "decided", "date": "2025.4.4", "detail": "재판관 8명 전원 일치로 파면.",
-     "src": [["뉴시스", "https://www.newsis.com/view/NISX20260403_0003577328"]]},
-    {"title": "공수처 체포영장 집행 방해", "charges": "특수공무집행방해 등", "kind": "constitution", "status": "guilty", "date": "2026.7.9", "detail": "대법원에서 징역 7년 확정.",
-     "src": [["경향신문", "https://www.khan.co.kr/article/202608051628021"]]},
-    {"title": "내란 우두머리", "kind": "constitution", "status": "trial", "date": "2026.2", "detail": "1심 무기징역. 항소심 선고 2027년 1월 26일 예정.",
-     "src": [["서울신문", "https://www.seoul.co.kr/news/newsView.php?id=20261105500335"]]},
-    {"title": "평양 무인기 작전(일반이적)", "kind": "constitution", "status": "trial", "date": "2026.12.4", "detail": "1심 징역 30년, 항소심 징역 23년.",
-     "src": [["법률신문", "https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=230644"]]},
-    {"title": "명태균 여론조사 무상 수수", "charges": "정치자금법 위반", "kind": "corruption", "status": "trial", "date": "2026", "detail": "1심 징역 2년. 대선 경선 때(재임 전) 일에 관한 혐의.",
-     "src": [["뉴스1", "https://www.news1.kr/amp/society/court-prosecution/6226159"]]},
-    {"title": "한덕수 재판 위증", "kind": "other", "status": "acquitted", "date": "2026.11", "detail": "1·2심 무죄, 무죄 확정.",
-     "src": [["YTN", "https://www.ytn.co.kr/_ln/0103_202612020629136207"]]},
-    {"title": "채 해병 수사외압·이종섭 범인도피·선거법(허위사실)", "kind": "other", "status": "trial", "date": "2026", "detail": "각각 재판 진행 중.",
-     "src": [["머니투데이", "https://www.mt.co.kr/society/2026/04/04/2026040211542357760"]]}
-   ]},
-  {"name": "문재인", "img": "moon-jae-in", "term": "2017-22",
+    {
+     "title": "헌법재판소 탄핵 파면",
+     "kind": "constitution",
+     "status": "decided",
+     "date": "2025.4.4",
+     "detail": "재판관 8명 전원 일치로 파면.",
+     "src": [
+      [
+       "뉴시스",
+       "https://www.newsis.com/view/NISX20260403_0003577328"
+      ]
+     ]
+    },
+    {
+     "title": "공수처 체포영장 집행 방해",
+     "charges": "특수공무집행방해 등",
+     "kind": "constitution",
+     "status": "guilty",
+     "date": "2026.7.9",
+     "detail": "대법원에서 징역 7년 확정.",
+     "src": [
+      [
+       "경향신문",
+       "https://www.khan.co.kr/article/202608051628021"
+      ]
+     ]
+    },
+    {
+     "title": "내란 우두머리",
+     "kind": "constitution",
+     "status": "trial",
+     "date": "2026.2",
+     "detail": "1심 무기징역. 항소심 선고 2027년 1월 26일 예정.",
+     "src": [
+      [
+       "서울신문",
+       "https://www.seoul.co.kr/news/newsView.php?id=20261105500335"
+      ]
+     ]
+    },
+    {
+     "title": "평양 무인기 작전(일반이적)",
+     "kind": "constitution",
+     "status": "trial",
+     "date": "2026.12.4",
+     "detail": "1심 징역 30년, 항소심 징역 23년.",
+     "src": [
+      [
+       "법률신문",
+       "https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=230644"
+      ]
+     ]
+    },
+    {
+     "title": "명태균 여론조사 무상 수수",
+     "charges": "정치자금법 위반",
+     "kind": "corruption",
+     "status": "trial",
+     "date": "2026",
+     "detail": "1심 징역 2년. 대선 경선 때(재임 전) 일에 관한 혐의.",
+     "src": [
+      [
+       "뉴스1",
+       "https://www.news1.kr/amp/society/court-prosecution/6226159"
+      ]
+     ]
+    },
+    {
+     "title": "한덕수 재판 위증",
+     "kind": "other",
+     "status": "acquitted",
+     "date": "2026.11",
+     "detail": "1·2심 무죄, 무죄 확정.",
+     "src": [
+      [
+       "YTN",
+       "https://www.ytn.co.kr/_ln/0103_202612020629136207"
+      ]
+     ]
+    },
+    {
+     "title": "채 해병 수사외압·이종섭 범인도피·선거법(허위사실)",
+     "kind": "other",
+     "status": "trial",
+     "date": "2026",
+     "detail": "각각 재판 진행 중.",
+     "src": [
+      [
+       "머니투데이",
+       "https://www.mt.co.kr/society/2026/04/04/2026040211542357760"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "문재인",
+   "img": "moon-jae-in",
+   "term": "2017-22",
    "cases": [
-    {"title": "전 사위 항공사 취업 관련 뇌물", "charges": "뇌물", "kind": "corruption", "status": "trial", "date": "2025.4", "detail": "불구속 기소. 1심 준비 중(2027년 3월 첫 공판). 문 전 대통령 측은 공소권 남용이라고 주장.",
-     "src": [["법률신문", "https://www.lawtimes.co.kr/news/articleView.html?idxno=231200"]]},
-    {"title": "서해 공무원 피격 은폐 지시 의혹", "charges": "직권남용 등", "kind": "other", "status": "dropped", "date": "2026.7", "detail": "검찰이 증거 불충분으로 혐의없음 처분.",
-     "src": [["인사이트", "https://www.insight.co.kr/news/564694"]]},
-    {"title": "울산시장 선거개입 의혹", "kind": "other", "status": "dropped", "date": "2026.8", "detail": "검찰이 혐의없음으로 불기소.",
-     "src": [["인사이트", "https://www.insight.co.kr/news/522987"]]}
-   ]},
-  {"name": "박근혜", "img": "park-geun-hye", "term": "2013-17",
+    {
+     "title": "전 사위 항공사 취업 관련 뇌물",
+     "charges": "뇌물",
+     "kind": "corruption",
+     "status": "trial",
+     "date": "2025.4",
+     "detail": "불구속 기소. 1심 준비 중(2027년 3월 첫 공판). 문 전 대통령 측은 공소권 남용이라고 주장.",
+     "src": [
+      [
+       "법률신문",
+       "https://www.lawtimes.co.kr/news/articleView.html?idxno=231200"
+      ]
+     ]
+    },
+    {
+     "title": "서해 공무원 피격 은폐 지시 의혹",
+     "charges": "직권남용 등",
+     "kind": "other",
+     "status": "dropped",
+     "date": "2026.7",
+     "detail": "검찰이 증거 불충분으로 혐의없음 처분.",
+     "src": [
+      [
+       "인사이트",
+       "https://www.insight.co.kr/news/564694"
+      ]
+     ]
+    },
+    {
+     "title": "울산시장 선거개입 의혹",
+     "kind": "other",
+     "status": "dropped",
+     "date": "2026.8",
+     "detail": "검찰이 혐의없음으로 불기소.",
+     "src": [
+      [
+       "인사이트",
+       "https://www.insight.co.kr/news/522987"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "박근혜",
+   "img": "park-geun-hye",
+   "term": "2013-17",
    "cases": [
-    {"title": "헌법재판소 탄핵 파면", "kind": "constitution", "status": "decided", "date": "2017.3.10", "detail": "탄핵 결정으로 파면.",
-     "src": [["서울신문(twig24)", "https://twig24.com/news/world/crime-law/2021/01/15/20210115003001"]]},
-    {"title": "국정농단·국정원 특수활동비", "charges": "뇌물·국고손실·직권남용 등", "kind": "corruption", "status": "guilty", "date": "2021.1.14", "detail": "대법원 징역 20년 확정(뇌물 15년, 국고손실 등 5년). 직권남용 일부는 무죄로 바뀜.",
-     "src": [["뉴시스", "https://www.newsis.com/view/NISX20210113_0001304291"], ["더팩트", "https://news.tf.co.kr/read/life/1837342.htm"]]},
-    {"title": "새누리당 공천 개입", "charges": "공직선거법 위반", "kind": "other", "status": "guilty", "date": "2018", "detail": "징역 2년 확정(형량 합계 22년).",
-     "src": [["더팩트", "https://news.tf.co.kr/read/life/1837342.htm"]]}
-   ]},
-  {"name": "이명박", "img": "lee-myung-bak", "term": "2008-13",
+    {
+     "title": "헌법재판소 탄핵 파면",
+     "kind": "constitution",
+     "status": "decided",
+     "date": "2017.3.10",
+     "detail": "탄핵 결정으로 파면.",
+     "src": [
+      [
+       "서울신문(twig24)",
+       "https://twig24.com/news/world/crime-law/2021/01/15/20210115003001"
+      ]
+     ]
+    },
+    {
+     "title": "국정농단·국정원 특수활동비",
+     "charges": "뇌물·국고손실·직권남용 등",
+     "kind": "corruption",
+     "status": "guilty",
+     "date": "2021.1.14",
+     "detail": "대법원 징역 20년 확정(뇌물 15년, 국고손실 등 5년). 직권남용 일부는 무죄로 바뀜.",
+     "src": [
+      [
+       "뉴시스",
+       "https://www.newsis.com/view/NISX20210113_0001304291"
+      ],
+      [
+       "더팩트",
+       "https://news.tf.co.kr/read/life/1837342.htm"
+      ]
+     ],
+     "inTerm": true
+    },
+    {
+     "title": "새누리당 공천 개입",
+     "charges": "공직선거법 위반",
+     "kind": "other",
+     "status": "guilty",
+     "date": "2018",
+     "detail": "징역 2년 확정(형량 합계 22년).",
+     "src": [
+      [
+       "더팩트",
+       "https://news.tf.co.kr/read/life/1837342.htm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "이명박",
+   "img": "lee-myung-bak",
+   "term": "2008-13",
    "cases": [
-    {"title": "다스 비자금·삼성 뇌물·국정원 특수활동비", "charges": "뇌물·국고손실·횡령", "kind": "corruption", "status": "guilty", "date": "2020.10.29", "detail": "대법원 징역 17년 확정. 다스 횡령(1992~2007)은 재임 전 일, 삼성 소송비 대납 뇌물과 국정원 특활비는 재임 무렵 일.",
-     "src": [["법률신문", "https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=165310"], ["더팩트", "https://news.tf.co.kr/read/life/1821296.htm"]]}
-   ]},
-  {"name": "노무현", "img": "roh-moo-hyun", "term": "2003-08",
+    {
+     "title": "다스 비자금·삼성 뇌물·국정원 특수활동비",
+     "charges": "뇌물·국고손실·횡령",
+     "kind": "corruption",
+     "status": "guilty",
+     "date": "2020.10.29",
+     "detail": "대법원 징역 17년 확정. 다스 횡령(1992~2007)은 재임 전 일, 삼성 소송비 대납 뇌물과 국정원 특활비는 재임 무렵 일.",
+     "src": [
+      [
+       "법률신문",
+       "https://www.lawtimes.co.kr/news/articleViewAmp.html?idxno=165310"
+      ],
+      [
+       "더팩트",
+       "https://news.tf.co.kr/read/life/1821296.htm"
+      ]
+     ],
+     "inTerm": true
+    }
+   ]
+  },
+  {
+   "name": "노무현",
+   "img": "roh-moo-hyun",
+   "term": "2003-08",
    "cases": [
-    {"title": "박연차 금품 수수 의혹", "charges": "뇌물(의혹)", "kind": "corruption", "status": "noprosecution", "date": "2009.6.12", "detail": "피의자 조사 뒤 서거. 검찰이 공소권 없음으로 내사 종결해 재판이 열리지 않음. 변호인단은 혐의를 인정할 수 없다고 밝힘.",
-     "src": [["서울신문", "https://www.seoul.co.kr/news/society/2009/06/13/20090613001007"]]}
-   ]},
-  {"name": "김대중", "img": "kim-dae-jung", "term": "1998-03", "cases": []},
-  {"name": "김영삼", "img": "kim-young-sam", "term": "1993-98", "cases": []},
-  {"name": "노태우", "img": "roh-tae-woo", "term": "1988-93",
+    {
+     "title": "박연차 금품 수수 의혹",
+     "charges": "뇌물(의혹)",
+     "kind": "corruption",
+     "status": "noprosecution",
+     "date": "2009.6.12",
+     "detail": "피의자 조사 뒤 서거. 검찰이 공소권 없음으로 내사 종결해 재판이 열리지 않음. 변호인단은 혐의를 인정할 수 없다고 밝힘.",
+     "src": [
+      [
+       "서울신문",
+       "https://www.seoul.co.kr/news/society/2009/06/13/20090613001007"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "김대중",
+   "img": "kim-dae-jung",
+   "term": "1998-03",
+   "cases": []
+  },
+  {
+   "name": "김영삼",
+   "img": "kim-young-sam",
+   "term": "1993-98",
+   "cases": []
+  },
+  {
+   "name": "노태우",
+   "img": "roh-tae-woo",
+   "term": "1988-93",
    "cases": [
-    {"title": "12·12 군사반란·5·18 내란", "charges": "반란·내란", "kind": "constitution", "status": "guilty", "date": "1997.4.17", "detail": "대법원 전원합의체 징역 17년 확정(전두환 씨와 같은 판결).",
-     "src": [["국가법령정보센터 96도3376", "https://law.go.kr/precInfoP.do?precSeq=209155"]]},
-    {"title": "재임 중 비자금", "charges": "뇌물", "kind": "corruption", "status": "guilty", "date": "1997.4.17", "detail": "재임 중 기업에서 받은 뇌물 2,628억 원 추징 확정.",
-     "src": [["서울신문", "https://www.seoul.co.kr/news/1997/04/18/19970418001001"]]}
-   ]},
-  {"name": "전두환", "img": "chun-doo-hwan", "term": "1980-88",
+    {
+     "title": "12·12 군사반란·5·18 내란",
+     "charges": "반란·내란",
+     "kind": "constitution",
+     "status": "guilty",
+     "date": "1997.4.17",
+     "detail": "대법원 전원합의체 징역 17년 확정(전두환 씨와 같은 판결).",
+     "src": [
+      [
+       "국가법령정보센터 96도3376",
+       "https://law.go.kr/precInfoP.do?precSeq=209155"
+      ]
+     ]
+    },
+    {
+     "title": "재임 중 비자금",
+     "charges": "뇌물",
+     "kind": "corruption",
+     "status": "guilty",
+     "date": "1997.4.17",
+     "detail": "재임 중 기업에서 받은 뇌물 2,628억 원 추징 확정.",
+     "src": [
+      [
+       "서울신문",
+       "https://www.seoul.co.kr/news/1997/04/18/19970418001001"
+      ]
+     ],
+     "inTerm": true
+    }
+   ]
+  },
+  {
+   "name": "전두환",
+   "img": "chun-doo-hwan",
+   "term": "1980-88",
    "cases": [
-    {"title": "12·12 군사반란·5·18 내란", "charges": "반란·내란·내란목적살인 등", "kind": "constitution", "status": "guilty", "date": "1997.4.17", "detail": "대법원 전원합의체 무기징역 확정. 1997년 12월 사면.",
-     "src": [["국가법령정보센터 96도3376", "https://law.go.kr/precInfoP.do?precSeq=209155"], ["주간경향", "https://weekly.khan.co.kr/article/202111262128141"]]},
-    {"title": "재임 중 비자금", "charges": "뇌물", "kind": "corruption", "status": "guilty", "date": "1997.4.17", "detail": "재임 중 기업에서 받은 뇌물 2,205억 원 추징 확정.",
-     "src": [["서울신문", "https://www.seoul.co.kr/news/1997/04/18/19970418001001"]]}
-   ]},
-  {"name": "최규하", "img": "choi-kyu-hah", "term": "1979-80", "cases": []},
-  {"name": "박정희", "img": "park-chung-hee", "term": "1963-79", "cases": []},
-  {"name": "윤보선", "img": "yun-posun", "term": "1960-62", "cases": []},
-  {"name": "이승만", "img": "rhee-syngman", "term": "1948-60", "cases": []}
+    {
+     "title": "12·12 군사반란·5·18 내란",
+     "charges": "반란·내란·내란목적살인 등",
+     "kind": "constitution",
+     "status": "guilty",
+     "date": "1997.4.17",
+     "detail": "대법원 전원합의체 무기징역 확정. 1997년 12월 사면.",
+     "src": [
+      [
+       "국가법령정보센터 96도3376",
+       "https://law.go.kr/precInfoP.do?precSeq=209155"
+      ],
+      [
+       "주간경향",
+       "https://weekly.khan.co.kr/article/202111262128141"
+      ]
+     ]
+    },
+    {
+     "title": "재임 중 비자금",
+     "charges": "뇌물",
+     "kind": "corruption",
+     "status": "guilty",
+     "date": "1997.4.17",
+     "detail": "재임 중 기업에서 받은 뇌물 2,205억 원 추징 확정.",
+     "src": [
+      [
+       "서울신문",
+       "https://www.seoul.co.kr/news/1997/04/18/19970418001001"
+      ]
+     ],
+     "inTerm": true
+    }
+   ]
+  },
+  {
+   "name": "최규하",
+   "img": "choi-kyu-hah",
+   "term": "1979-80",
+   "cases": []
+  },
+  {
+   "name": "박정희",
+   "img": "park-chung-hee",
+   "term": "1963-79",
+   "cases": []
+  },
+  {
+   "name": "윤보선",
+   "img": "yun-posun",
+   "term": "1960-62",
+   "cases": []
+  },
+  {
+   "name": "이승만",
+   "img": "rhee-syngman",
+   "term": "1948-60",
+   "cases": []
+  }
  ]
 }

@@ -245,3 +245,33 @@ footer .wrap{padding-top:24px;padding-bottom:24px;display:flex;flex-wrap:wrap;ga
   .howto li{font-size:13.5px}
 }
 h1,h2{word-break:keep-all}
+
+/* 부패 괴물: 규칙과 정부별 판정 */
+.rulebox{background:#2A2A40;border:3px solid #6E6A80;padding:14px 16px;color:var(--sand)}
+.rulebox>b{display:block;color:var(--paper);margin-bottom:8px}
+.rulebox ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.rulebox li{font-size:14px;line-height:1.6;padding-left:14px;text-indent:-14px}
+.rulebox li::before{content:'';display:inline-block;width:6px;height:6px;background:var(--yellow);margin:0 8px 3px 0;vertical-align:middle}
+.rulebox li b{color:var(--paper)}
+.dex-sub{font-size:18px;margin:4px 0 -6px;color:var(--yellow)}
+.judges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:12px}
+.judge{background:var(--paper);color:var(--ink);border:3px solid var(--paper);padding:10px;display:flex;flex-direction:column;gap:8px}
+.judge.lv0{background:#E9E2CF}
+.judge-who{display:grid;grid-template-columns:32px 1fr;column-gap:8px;align-items:center}
+.judge-who img{grid-row:span 2;image-rendering:pixelated}
+.judge-who b{font-size:16px}
+.judge-who span{font-size:11px;color:var(--muted)}
+.judge-pic{height:84px;display:flex;align-items:center;justify-content:center;background:#E9E2CF;border:2px solid var(--ink)}
+.judge.lv0 .judge-pic{background:#D9D0B8}
+.judge-lv{display:flex;align-items:center;gap:8px;font-size:18px}
+.judge ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.45;color:var(--soft)}
+.judge li.up{color:var(--red);font-weight:700}
+.judge li.edge{color:#8A6A00}
+@media (max-width:640px){
+  .dex{padding:16px}
+  .judges{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .judge{padding:8px}
+  .judge-who b{font-size:14px}
+  .judge-lv{font-size:15px}
+  .rulebox li{font-size:13px}
+}
