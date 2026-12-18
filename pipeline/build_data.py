@@ -38,6 +38,7 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #  kor     : 한국 값을 어디서 가져올지
 #            ("ecos", 통계표, 주기 A/M, 항목코드) · ("csv", 파일, 나라코드)
 #            ("kosis", 기관, 통계표, 항목, 분류) = 통계청 KOSIS 연간 값
+#            ("manual", 이름) = manual_series.csv 에 공식 발표 숫자를 손으로 모은 값 (행마다 출처)
 #            ("wb", 코드) = 세계은행 한국 값 · ("bis", 나라) = BIS 가계부채/GDP (해마다 4분기 값)
 #  oecd    : OECD 비교 방법 (없으면 None)
 #            ("wb", 코드)      = 위 한국 값 − 세계은행 OECD 평균
@@ -47,6 +48,8 @@ MINCOV = 30  # 자료가 재임 기간의 30% 미만이면 화면에서 '자료 
 #            ("bis_mean", [나라들]) = BIS 자료가 있는 OECD 나라들의 단순평균 (그해 10개국 이상일 때만)
 #  transform: "pct" 이면 지수를 전년 대비 상승률(%)로 바꿔서 씀 (예: 물가지수)
 #             "x100" 이면 0~1 값을 0~100 으로 (예: 지니계수 0.33 → 33)
+#             "real_pct" 이면 명목 금액을 소비자물가로 나눈 뒤 전년 대비 상승률(%)로 (예: 실질임금)
+#             "per_gdp" 이면 억원 단위 금액을 명목 GDP 대비 %로 (세계은행 명목 GDP)
 #             "diff" 이면 전년 대비 증감(%p)으로 바꿔서 씀 (예: 가계부채/GDP 비율)
 #  method  : "derived" 이면 parts 에 적은 지표들의 값을 더함 (예: 경제고통지수 = 물가 + 실업률)
 #  method  : "annual"(연간값을 재임 일수로 가중) · "monthly_real"(월별 지수 ÷ 물가, 재임 중 연평균 상승률)
@@ -81,6 +84,9 @@ INDICATORS = [
     dict(id="rnd", tab="산업", chip="GDP 대비 R&D 투자 비중", unit="%", unitD="%p", method="annual", lag=2, better="high",
          kor=("wb", "GB.XPD.RSDV.GD.ZS"), oecd=("wb", "GB.XPD.RSDV.GD.ZS"),
          src="세계은행 WDI GB.XPD.RSDV.GD.ZS (UNESCO 통계, 1996~)", srcD="세계은행 WDI 같은 지표 (OECD members)"),
+    dict(id="venture", tab="산업", chip="벤처투자 규모", unit="%", unitD="%p", method="annual", lag=2, better="high",
+         kor=("manual", "venture"), transform="per_gdp", oecd=None,
+         src="한국벤처캐피탈협회·중소벤처기업부 벤처투자회사·조합 신규투자 ÷ 명목 GDP(세계은행) 2004~", srcD=""),
     dict(id="inv", tab="산업", chip="설비투자 증가율", unit="%", unitD="%p", method="annual", lag=2, better="high",
          kor=("ecos", "200Y101", "A", "30103"), oecd=None,
          src="한국은행 ECOS 200Y101 설비투자(실질증감률)", srcD=""),
@@ -96,6 +102,12 @@ INDICATORS = [
     dict(id="house_supply", tab="주거·부동산", chip="주택보급률", unit="%", unitD="%p", method="annual", lag=1, better="high",
          kor=("ecos", "901Y106", "A", "SALL"), oecd=None,
          src="한국은행 ECOS 901Y106 주택보급률(전국, 국토교통부) 2010~", srcD=""),
+    dict(id="pir", tab="주거·부동산", chip="연소득 대비 집값(PIR)", unit="배", unitD="배", method="annual", lag=1, better="low",
+         kor=("manual", "pir"), oecd=None,
+         src="국토교통부 주거실태조사 자가가구 PIR(전국, 중위수) 2006~", srcD=""),
+    dict(id="own_rate", tab="주거·부동산", chip="자가보유율", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("manual", "own_rate"), oecd=None,
+         src="국토교통부 주거실태조사 자가보유율(전국) 2006~", srcD=""),
     dict(id="emp", tab="일자리", chip="고용률(15세 이상)", unit="%", unitD="%p", method="annual", lag=1, better="high",
          kor=("ecos", "901Y027", "A", "I61E"), oecd=("wb_gap", "SL.EMP.TOTL.SP.ZS"),
          src="한국은행 ECOS 901Y027 경제활동인구 고용률(2000년부터)", srcD="세계은행 WDI SL.EMP.TOTL.SP.ZS (ILO 추정, 한국·OECD members)"),
@@ -105,9 +117,18 @@ INDICATORS = [
     dict(id="youth_emp", tab="일자리", chip="청년 고용률", unit="%", unitD="%p", method="annual", lag=1, better="high",
          kor=("kosis", "101", "INH_1DA7015S", "T90", "00"), oecd=("wb_gap", "SL.EMP.1524.SP.ZS"),
          src="통계청 경제활동인구조사 청년(15~29세) 고용률 (KOSIS)", srcD="세계은행 15~24세 고용률: 한국 − OECD 평균 (ILO 추정)"),
+    dict(id="ext_unemp", tab="일자리", chip="확장실업률", unit="%", unitD="%p", method="annual", lag=1, better="low",
+         kor=("manual", "ext_unemp"), oecd=None,
+         src="통계청(국가데이터처) 경제활동인구조사 고용보조지표3 연간 2015~ (해마다 1월 연간 고용동향 통계표)", srcD=""),
     dict(id="nonreg", tab="일자리", chip="비정규직 비율", unit="%", unitD="%p", method="annual", lag=1, better="low",
          kor=("kosis", "101", "DT_1YL15002", "T001", "00"), oecd=None,
          src="통계청 경제활동인구조사 근로형태별 부가조사(8월) 비정규직 비율 (KOSIS)", srcD=""),
+    dict(id="integrity", tab="부패", chip="공공기관 청렴도", unit="점", unitD="점", method="annual", lag=1, better="high",
+         kor=("manual", "integrity"), oecd=None,
+         src="국민권익위원회 공공기관 종합청렴도(10점 만점) 2012~2021 · 같은 측정 방식 구간만", srcD=""),
+    dict(id="real_wage", tab="일자리", chip="실질임금 상승률", unit="%", unitD="%p", method="annual", lag=1, better="high",
+         kor=("kosis", "101", "DT_1YL15006", "T001", "00"), transform="real_pct", oecd=None,
+         src="고용노동부 사업체노동력조사 상용근로자 월평균 임금(KOSIS) ÷ 소비자물가(한국은행)", srcD=""),
     dict(id="cpi_ti", tab="부패", chip="부패인식지수(CPI)", unit="점", unitD="점", method="annual", lag=1, better="high",
          kor=("csv", "ti_cpi_2012_2025.csv", "KOR"), oecd=("csv_mean", "ti_cpi_2012_2025.csv"),
          src="국제투명성기구 부패인식지수(CPI) 2012~2025", srcD="같은 자료의 OECD 38개국 단순평균"),
@@ -248,7 +269,21 @@ def kosis(org, tbl, itm, obj1):
     return out
 
 
+def manual(name):
+    df = pd.read_csv(os.path.join(HERE, "manual_series.csv"))
+    df = df[df["id"] == name]
+    if df.empty:
+        raise RuntimeError(f"manual_series.csv 에 {name} 이 없습니다")
+    return pd.Series(df["value"].astype(float).values, index=df["year"].astype(int).values).sort_index()
+
+
 def apply_transform(ind, s):
+    if ind.get("transform") == "real_pct":     # 명목 → 물가 뺀 실질 → 전년 대비 %
+        cpi = ecos("901Y009", "A", "0")
+        return ((s / cpi).dropna().pct_change() * 100).dropna().round(2)
+    if ind.get("transform") == "per_gdp":      # 억원 → 명목 GDP 대비 %
+        gdp = worldbank("NY.GDP.MKTP.CN", "KOR")
+        return (s * 1e8 / gdp * 100).dropna().round(3)
     if ind.get("transform") == "x100":         # 0~1 → 0~100 (이미 0~100 이면 그대로)
         return (s * 100).round(2) if s.max() <= 1.5 else s
     if ind.get("transform") == "pct":          # 지수 → 전년 대비 상승률(%)
@@ -272,6 +307,8 @@ def load_korea(ind):
         s = worldbank(k[1], "KOR")
     elif k[0] == "bis":
         s = bis(k[1])
+    elif k[0] == "manual":
+        s = manual(k[1])
     elif k[0] == "kosis":
         tbl = kosis(k[1], k[2], k[3], "ALL" if (ind.get("oecd") or ("",))[0] == "kosis_mean" else k[4])
         if k[4] not in tbl:
