@@ -133,6 +133,15 @@
   };
 
   const state = { tab: 0, chip: 0, era: 0, oecd: false, lag: false };
+
+  // 큰글씨 모드의 쉬운 설명 (평가 없이 무엇을 잰 것인지만)
+  const SIMPLE = {
+    gdp: '나라 경제가 1년에 얼마나 커졌는지예요. 막대가 길수록 많이 커졌어요.',
+    mfg: '공장에서 만드는 물건이 1년에 얼마나 늘었는지예요.',
+    house_sale: '물가 오른 만큼을 뺀 집값이 1년에 얼마나 올랐는지예요. 오른쪽은 오름, 왼쪽은 내림이에요.',
+    emp: '15세 이상 국민 가운데 일하는 사람이 몇 %인지예요.',
+    vdem_exec: '대통령과 장관들 사이에 뇌물·횡령이 얼마나 흔했는지 전문가들이 매긴 점수예요. 높을수록 부패가 많았다는 뜻이에요.'
+  };
   let D = null;
 
   function byChip(tab, chip) {
@@ -149,12 +158,15 @@
   }
 
   function drawTabs() {
+    // 사건 기록부·괴물 도감은 '부패'를 골랐을 때만 (한 번에 한 기준만 보이게)
+    for (const sec of document.querySelectorAll('.caselog, .dex')) sec.hidden = TABS[state.tab] !== '부패';
     document.getElementById('tabs').replaceChildren(...TABS.map((label, i) => {
       const on = state.tab === i, outline = on ? '#F7F3E8' : '#1B1B2F';
       const ico = el('span', { class: 'ico', 'aria-hidden': 'true' },
         ICONS[i].join('').split('').map((ch) => el('span', { style: 'background:' + (ch === '.' ? 'transparent' : ch === 'O' ? outline : PAL[ch]) })));
       return el('button', { type: 'button', class: 'tab', role: 'tab', 'aria-selected': String(on),
-        onclick: () => { state.tab = i; state.chip = 0; render(true); } }, ico, label);
+        onclick: () => { state.tab = i; state.chip = 0; render(true); } }, ico,
+        el('span', { class: 'tl' }, label), el('span', { class: 'ts', 'aria-hidden': 'true' }, label.split('·')[0]));
     }));
   }
 
@@ -169,6 +181,7 @@
   }
 
   function drawChart() {
+    if (window.JK.isBig()) { state.oecd = false; state.lag = false; document.getElementById('oecd').checked = false; document.getElementById('lag').checked = false; }
     const ind = byChip(state.tab, state.chip);
     const chart = document.getElementById('chart'), labels = document.getElementById('labels');
     const govs = D.governments.slice().reverse().filter((g) => state.era === 0 || g.start >= '1988-02-25');
@@ -249,6 +262,7 @@
       sw('background:transparent;border-style:dashed', '자료 없음')
     ].flat());
 
+    document.getElementById('simple-note').textContent = SIMPLE[ind.id] || [].concat(t.note || [])[0] || '';
     const notes = state.oecd ? t.noteD : t.note;
     document.getElementById('note').replaceChildren(...[].concat(notes || []).map((x) => el('li', {}, x)));
     document.getElementById('src').replaceChildren(
@@ -277,8 +291,9 @@
       fromHash();
       render();
       window.addEventListener('hashchange', () => { fromHash(); render(); });
+      document.addEventListener('jk-big', () => render());
     } catch (e) {
-      document.getElementById('chart').replaceChildren(el('p', { class: 'soon-box', style: 'margin:auto' }, '지표를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'));
+      document.getElementById('chart').replaceChildren(el('p', { class: 'soon-box', style: 'margin:auto' }, '지표를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'));
       console.error(e);
     }
   });

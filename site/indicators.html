@@ -6,6 +6,7 @@
 <title>대통령 시기별 지표 — 지금 한국은?</title>
 <meta name="description" content="경제·산업·주거·일자리·부패를 모든 정부에 같은 잣대로 나란히 비교합니다. 숫자마다 출처와 기준일을 붙입니다.">
 <link rel="stylesheet" href="assets/style.css">
+<script src="assets/mode.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Crect width='2' height='2' fill='%23CD2E3A'/%3E%3Crect x='2' width='2' height='2' fill='%23F2B705'/%3E%3Crect x='4' width='2' height='2' fill='%230047A0'/%3E%3Crect y='2' width='2' height='2' fill='%23FFFFFF'/%3E%3Crect x='2' y='2' width='2' height='2' fill='%231B1B2F'/%3E%3Crect x='4' y='2' width='2' height='2' fill='%232E8B57'/%3E%3C/svg%3E">
 <script src="assets/common.js" defer></script>
 <script src="assets/indicators.js" defer></script>
@@ -20,11 +21,11 @@
       지금 한국은?
     </a>
     <nav class="nav" aria-label="주 메뉴">
-      <a href="./">복을 담습니다</a>
-      <a href="indicators.html" aria-current="page">지표</a>
-      <a class="soon" href="./#soon" title="준비 중">언론 보도 · 준비 중</a>
-      <a class="soon" href="./#soon" title="준비 중">외신 · 준비 중</a>
-      <a href="./#dangbu">당부</a>
+      <a href="./"><span class="nl">복을 담습니다</span><span class="ns" aria-hidden="true">복 담기</span></a>
+      <a href="indicators.html" aria-current="page"><span class="nl">지표</span><span class="ns" aria-hidden="true">지표</span></a>
+      <a class="soon" href="./#soon" title="준비 중"><span class="nl">언론 보도 · 준비 중</span><span class="ns" aria-hidden="true">언론</span></a>
+      <a class="soon" href="./#soon" title="준비 중"><span class="nl">외신 · 준비 중</span><span class="ns" aria-hidden="true">외신</span></a>
+      <a href="./#dangbu"><span class="nl">당부</span><span class="ns" aria-hidden="true">당부</span></a>
     </nav>
   </div>
 </header>
@@ -50,6 +51,7 @@
         <label><input id="lag" type="checkbox"> 정책 효과 시차 적용 (산업 2년, 나머지 1년)</label>
       </div>
       <span id="badge" class="badge"></span>
+      <p id="simple-note" class="simple-note"></p>
       <div class="chart-scroll">
         <div id="chart" class="chart" role="img"></div>
         <div id="labels" class="labels"></div>
@@ -63,10 +65,11 @@
       <p id="src" class="small muted" style="margin:0"></p>
       <details class="rules"><summary>계산 규칙 보기</summary><ul id="rules"></ul></details>
       <p class="small" style="margin:0"><a href="method.html">계산 방법 자세히 보기 →</a></p>
+      <button type="button" class="btn to-normal" data-big-off>더 많은 지표 보기 (일반 화면으로)</button>
     </div>
   </section>
 
-  <section style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px">
+  <section class="more" style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px">
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
       <h2 style="font-size:20px">대통령별 주요 정책</h2>
       <div class="soon-box"><b>준비 중</b><ul><li>성과 · 문제 · 평가 갈림, 세 칸으로 정리</li><li>근거: 공식 통계 · 감사 결과 · 판결</li></ul></div>

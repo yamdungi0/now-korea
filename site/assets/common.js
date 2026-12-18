@@ -39,6 +39,24 @@ window.JK = (function () {
     document.querySelectorAll('[data-open-intro]').forEach((b) => b.addEventListener('click', () => { m.hidden = false; m.querySelector('button').focus(); }));
     if (!seen) { m.hidden = false; m.querySelector('button').focus(); }
   }
+  // 큰글씨 모드: 글씨·버튼을 키우고 핵심만 보여 줌 (부모님 세대용) · 브라우저에 기억
+  const isBig = () => document.documentElement.classList.contains('big');
+  function setBig(on) {
+    document.documentElement.classList.toggle('big', on);
+    try { localStorage.setItem('jk-big', on ? '1' : '0'); } catch (e) {}
+    document.querySelectorAll('.big-toggle').forEach((b) => b.setAttribute('aria-pressed', String(on)));
+    document.dispatchEvent(new CustomEvent('jk-big', { detail: on }));
+  }
+  function bigToggle() {
+    const logo = document.querySelector('.site-head .logo');
+    if (!logo) return;
+    const b = el('button', { type: 'button', class: 'big-toggle', 'aria-pressed': String(isBig()), title: '글씨를 크게, 화면을 단순하게' },
+      el('span', { class: 'knob', 'aria-hidden': 'true' }), '큰글씨');
+    b.addEventListener('click', () => setBig(!isBig()));
+    logo.after(b);
+    document.querySelectorAll('[data-big-on]').forEach((x) => x.addEventListener('click', () => setBig(true)));
+    document.querySelectorAll('[data-big-off]').forEach((x) => x.addEventListener('click', () => { setBig(false); window.scrollTo(0, 0); }));
+  }
   // 문의·정정 요청 이메일: 주소가 생기면 아래 따옴표 안에만 적으면 모든 페이지에 나옵니다
   const CONTACT = 'yamdungi0@gmail.com';
   function contact() {
@@ -47,7 +65,8 @@ window.JK = (function () {
       s.replaceChildren(el('a', { href: 'mailto:' + CONTACT }, CONTACT));
     });
   }
+  document.addEventListener('DOMContentLoaded', bigToggle);
   document.addEventListener('DOMContentLoaded', intro);
   document.addEventListener('DOMContentLoaded', contact);
-  return { data, num, el };
+  return { data, num, el, isBig, setBig };
 })();
