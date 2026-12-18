@@ -33,7 +33,11 @@
   <div class="page-head">
     <span class="tag" style="align-self:flex-start">02 대통령 시기별 우리나라 지표</span>
     <h1>같은 잣대로, 정부마다 나란히</h1>
-    <p style="margin:0;font-size:15px;line-height:1.8;color:var(--soft);max-width:760px">모든 정부에 같은 지표와 같은 기간 규칙을 씁니다. 숫자마다 출처와 기준일이 붙고, 권한대행 기간은 어느 정부에도 넣지 않습니다.</p>
+    <ul class="promise">
+      <li>모든 정부에 <b>같은 지표, 같은 기간 규칙</b></li>
+      <li>숫자마다 <b>출처와 기준일</b></li>
+      <li>권한대행 기간은 <b>어느 정부에도 넣지 않음</b></li>
+    </ul>
   </div>
 
   <section class="panel" aria-label="지표 비교">
@@ -50,19 +54,26 @@
         <div id="chart" class="chart" role="img"></div>
         <div id="labels" class="labels"></div>
       </div>
+      <div id="hchart" class="hchart" role="img"></div>
+      <div id="legend" class="legend" aria-label="그래프 읽는 법"></div>
+      <div class="howto">
+        <b>읽을 때 알아 둘 점</b>
+        <ul id="note"></ul>
+      </div>
       <p id="src" class="small muted" style="margin:0"></p>
-      <p class="small" style="margin:0"><a href="method.html">이 숫자는 어떻게 계산했나요? (계산 방법)</a></p>
+      <details class="rules"><summary>계산 규칙 보기</summary><ul id="rules"></ul></details>
+      <p class="small" style="margin:0"><a href="method.html">계산 방법 자세히 보기 →</a></p>
     </div>
   </section>
 
   <section style="margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px">
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
       <h2 style="font-size:20px">대통령별 주요 정책</h2>
-      <div class="soon-box">성과·문제·평가 갈림 세 칸으로, 공식 통계·감사 결과·판결을 근거로 정리하는 중입니다.</div>
+      <div class="soon-box"><b>준비 중</b><ul><li>성과 · 문제 · 평가 갈림, 세 칸으로 정리</li><li>근거: 공식 통계 · 감사 결과 · 판결</li></ul></div>
     </div>
     <div class="card" style="display:flex;flex-direction:column;gap:12px">
       <h2 style="font-size:20px">내 기준으로 보기</h2>
-      <div class="soon-box">다섯 기준의 비중을 직접 정해 종합 점수를 보는 기능은 준비 중입니다. 기준마다 자료가 시작되는 해가 달라서, 공정하게 비교하는 방법을 먼저 정하고 있습니다.</div>
+      <div class="soon-box"><b>준비 중</b><ul><li>다섯 기준의 비중을 직접 정해 종합 점수 보기</li><li>기준마다 자료가 시작되는 해가 달라, 공정한 비교 방법부터 정하는 중</li></ul></div>
     </div>
   </section>
 
