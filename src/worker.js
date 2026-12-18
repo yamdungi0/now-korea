@@ -100,8 +100,52 @@ const PHONE_RE = /(\d{2,3}[-.\s]?\d{3,4}[-.\s]?\d{4})/;
 const EMAIL_RE = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 
 // 낱말 세기에서 뺄 말
-const STOP = new Set(['나라', '우리', '대한민국', '한국', '있는', '없는', '하는', '되는', '모두', '함께', '더', '잘', '수', '것', '좀', '꼭', '그', '이', '저', '정말', '너무', '많이', '바랍니다', '좋겠습니다', '좋겠다', '되길', '되기를', '바라요', '원해요']);
-const JOSA_RE = /(으로써|으로서|에서는|에게서|으로|에서|에게|까지|부터|처럼|보다|이랑|하고|이며|이고|과|와|은|는|이|가|을|를|의|에|도|만|로|랑|며|고|요)$/;
+const STOP = new Set(['나라', '우리', '대한민국', '한국', '모두', '함께', '정말', '너무', '많이', '모든', '사람', '사회', '세상', '바랍니다', '좋겠습니다', '좋겠다',
+  '바라요', '원해요', '바람', '희망합니다', '기원합니다', '응원합니다', '그런', '이런', '어떤', '앞으로', '항상', '언제나', '다시', '계속', '조금', '아주', '매우', '진짜',
+  '위한', '위해', '앞에', '꿈꿀', '같은', '좋은', '많은', '살기', '있는', '없는', '하는', '되는', '이제', '지금', '모두가', '서로']);
+// 꾸미는 말·움직임 끝: 떼고 앞부분(명사)만 셈 · 보장되는→보장, 행복한→행복, 평화로운→평화
+const ENDINGS = ['되었으면', '됐으면', '되기를', '되도록', '되는', '되고', '되어', '되게', '되길', '됩니다', '돼요', '된', '될',
+  '하였으면', '했으면', '하기를', '하도록', '하는', '하고', '하여', '하게', '하길', '합니다', '해요', '한', '할',
+  '스러운', '스럽게', '로운', '롭게', '적인', '적으로'].sort((x, y) => y.length - x.length);
+// 조사: 받침이 있으면 앞쪽, 없으면 뒤쪽이 붙음 (받침을 보고 뗌 → 정의·아이·민주주의는 그대로)
+const JOSA_ANY = ['에서는', '에게서', '까지', '부터', '처럼', '보다', '에서', '에게', '에는', '에도', '만큼', '마다'];   // '도·만·에'는 낱말 끝과 헷갈려(한반도·불만) 떼지 않음
+const JOSA_PAIR = [['으로', '로'], ['이랑', '랑'], ['이며', '며'], ['이고', '고'], ['은', '는'], ['이', '가'], ['을', '를'], ['과', '와']];
+const KEEP = new Set(['정의', '민주주의', '자본주의', '공산주의', '어린이', '아이', '노인', '청년', '국민', '시민', '경제', '평화', '자유', '미래', '교육', '의료', '나이']);
+const NEG = new Set(['없는', '없이', '없고', '없게', '없길', '없기를', '없도록', '없는지', '없었으면', '없으면', '없어요', '없기']);
+const hasBatchim = (ch) => { const c = ch.charCodeAt(0) - 0xAC00; return c >= 0 && c < 11172 && c % 28 !== 0; };
+
+function stemOf(w) {
+  if (KEEP.has(w)) return w;
+  if (w.length >= 3 && /들(이|은|을|과|의|에게|도|만|로)?$/.test(w)) w = w.replace(/들(이|은|을|과|의|에게|도|만|로)?$/, '');   // 아이들이 → 아이
+  if (KEEP.has(w)) return w;
+  for (const e of ENDINGS) if (w.length - e.length >= 2 && w.endsWith(e)) return w.slice(0, -e.length);
+  for (const j of JOSA_ANY) if (w.length - j.length >= 2 && w.endsWith(j)) return KEEP.has(w.slice(0, -j.length)) || !KEEP.has(w) ? w.slice(0, -j.length) : w;
+  for (const [after, noAfter] of JOSA_PAIR) {
+    for (const j of [after, noAfter]) {
+      if (!w.endsWith(j) || w.length - j.length < 1) continue;
+      const head = w.slice(0, -j.length), prev = head[head.length - 1];
+      if ((j === after) !== hasBatchim(prev) && !(j === '로' && prev && (prev.charCodeAt(0) - 0xAC00) % 28 === 8)) continue;   // 받침 규칙이 안 맞으면 조사가 아님 (ㄹ받침+로는 예외)
+      if (head.length >= 2 || KEEP.has(head)) return head;
+    }
+  }
+  return w;
+}
+
+function wordsOf(text) {
+  const raw = text.split(/[\s,.!?~·…"'“”‘’()\[\]]+/).map((w) => w.replace(/[^가-힣a-zA-Z0-9]/g, '')).filter(Boolean);
+  const out = [];
+  for (let i = 0; i < raw.length; i++) {
+    let w = stemOf(raw[i]);
+    // '부패 없는' 처럼 뒤에 '없는'이 오면 한 덩어리로 (뜻이 반대가 되지 않게)
+    if (i + 1 < raw.length && NEG.has(raw[i + 1]) && w.length >= 2) { out.push(w + ' 없는'); i++; continue; }
+    if (NEG.has(raw[i])) continue;
+    const joined = raw[i].match(/^(.{2,})없는$/);   // '걱정없는'
+    if (joined) { out.push(stemOf(joined[1]) + ' 없는'); continue; }
+    if (/(는|하|되)$/.test(w) && !KEEP.has(w)) continue;   // 갖는·일하처럼 움직임 말은 세지 않음
+    out.push(w);
+  }
+  return out;
+}
 
 const json = (data, status = 200, extra = {}) => new Response(JSON.stringify(data), {
   status,
@@ -153,8 +197,7 @@ function topWords(texts, limit = 18) {
   const count = new Map();
   for (const t of texts) {
     const seen = new Set();
-    for (let w of t.split(/[\s,.!?~·…"'“”‘’()\[\]]+/)) {
-      w = w.replace(JOSA_RE, '');
+    for (const w of wordsOf(t)) {
       if (w.length < 2 || STOP.has(w) || /^\d+$/.test(w) || seen.has(w) || NAMES.some((n) => w.includes(n))) continue;
       seen.add(w);                                   // 한 사람 글에서는 한 번만 셈
       count.set(w, (count.get(w) || 0) + 1);
